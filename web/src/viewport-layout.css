@@ -15,6 +15,26 @@
 .pattern-quiz { width: min(400px, calc(100% - 32px)); text-align: center; }
 .pattern-quiz .pattern-card-content { padding: 20px 22px; }
 .pattern-quiz h3 { margin: 6px 24px 8px; }
+.pattern-quiz-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 5px 12px;
+  margin: 0 16px 12px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #e9eddf;
+  text-align: start;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.pattern-quiz-progress label { font-weight: 600; }
+.pattern-quiz-progress progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 7px;
+  accent-color: #748f65;
+}
 .pattern-quiz-image {
   display: block;
   width: min(160px, 25dvh, 100%);
@@ -33,6 +53,7 @@
 }
 .pattern-quiz-result { min-height: 1.5em; }
 .pattern-quiz-correct { position: relative; inset-inline-start: 4px; }
+.pattern-quiz-completion { margin: 10px 0; font-weight: 600; line-height: 1.5; }
 .pattern-card-content { position: relative; padding: 22px 12px 6px; }
 .portal .discover { --card-top: 30px; }
 .portal .discover-slot { top: var(--card-top); }

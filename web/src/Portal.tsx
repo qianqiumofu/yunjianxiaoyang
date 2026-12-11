@@ -110,7 +110,6 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
     onCardClose={()=>setPatternJump(undefined)}
     learned={learned}
     onLearn={id=>setLearned(value=>value.includes(id)?value:[...value,id])}
-    onExplore={()=>{setPatternJump(undefined);switchTab(0)}}
     onFind={id=>{
       const match=catalog.find(item=>item.id===id);
       if(!match)return;

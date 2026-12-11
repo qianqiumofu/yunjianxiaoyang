@@ -10,7 +10,7 @@ import {canFindPattern} from './SheepChallenges';
 import {patternStickers,savedStickerCatalog} from './patternStickers';
 export type Sticker={id:string;pattern:string;x:number;y:number;size:number;rotation:number};
 
-export function PatternLibrary({learned,onLearn,onExplore,onFind,relic,foundDetails,onOpenPattern,initialPattern,onCardClose}:{learned:string[];onLearn:(id:string)=>void;onExplore:()=>void;onFind:(id:string)=>void;relic?:string;foundDetails:string[];onOpenPattern:(id:string)=>void;initialPattern?:string;onCardClose:()=>void}){
+export function PatternLibrary({learned,onLearn,onFind,relic,foundDetails,onOpenPattern,initialPattern,onCardClose}:{learned:string[];onLearn:(id:string)=>void;onFind:(id:string)=>void;relic?:string;foundDetails:string[];onOpenPattern:(id:string)=>void;initialPattern?:string;onCardClose:()=>void}){
   const [active,setActive]=useState<string|null>(initialPattern??null);
   const [cardOpen,setCardOpen]=useState(Boolean(initialPattern));
   const dialog=useRef<HTMLDialogElement>(null);
@@ -59,7 +59,7 @@ export function PatternLibrary({learned,onLearn,onExplore,onFind,relic,foundDeta
       <img src={p.image} alt={p.name}/><b>{p.name}</b>
     </button>:<div className="pattern-hunt-locked" key={p.id} aria-label={`纹样 ${index+1} 尚未找到`}>?</div>)}</div>:<>
       <PatternWheel active={active} onSelect={setActive} onOpen={id=>{setActive(id);setCardOpen(true)}}>
-        <PatternQuiz learned={learned} onLearn={onLearn} onExplore={onExplore}/>
+        <PatternQuiz learned={learned} onLearn={onLearn}/>
       </PatternWheel>
       <dialog ref={dialog} className="pattern-card" aria-labelledby={titleId} onClose={()=>{setCardOpen(false);onCardClose()}}
         onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>

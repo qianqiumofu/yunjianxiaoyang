@@ -36,6 +36,18 @@
 .discover-photo-extension{filter:blur(18px);transform:scale(1.20)}
 .discover-photo-original{z-index:2;mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%)}
 
+.portal.portal-tab-0 .portal-main { width: 100%; }
+.portal.portal-tab-0 .portal-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-block: clamp(10px, 2cqh, 22px);
+}
+.portal.portal-tab-0 .portal-module {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
 
 .portal.portal-tab-0 .portal-filters {
   justify-content: center;
@@ -43,12 +55,12 @@
   margin-block: 4px 10px;
 }
 .portal.portal-tab-0 .portal-filters button {
-  padding: 6px 11px;
-  font-size: clamp(12px, 1.65vw, 14px);
+  padding: 7px 11px;
+  font-size: clamp(14px, 2vw, 17px);
   line-height: 1.25;
 }
 .portal.portal-tab-0 .portal-filters small {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.25;
   color: #62714f;
   font-variant-numeric: tabular-nums;
@@ -57,6 +69,7 @@
   --card-top: 12px;
   --card-width: clamp(126px, min(35cqw, calc((100dvh - 248px) * .75)), 260px);
   --spread: calc(var(--card-width) * .76);
+  margin-block: auto;
   padding-top: 0;
 }
 .portal.portal-tab-0 .discover-slot { top: var(--card-top); }
