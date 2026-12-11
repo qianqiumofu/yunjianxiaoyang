@@ -12,3 +12,5 @@ dist/
 !.env.example
 *.pem
 *.key
+.DS_Store
+**/.DS_Store
