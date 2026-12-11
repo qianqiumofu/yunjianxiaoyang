@@ -15,6 +15,20 @@ const discoveriesKey='sheep-discoveries';
 const legacyMetSheepKey='sheep-met-in-world';
 const discoveriesChanged='sheep:discoveries';
 const relicIds=new Set(catalog.map(relic=>relic.id));
+export const sheepDiscoveryTotal=relicIds.size;
+
+export function unfinishedSheepRelics(completed:readonly string[]){
+  const done=new Set(completed);
+  return [...relicIds].filter(id=>!done.has(id));
+}
+
+export function pickUnfinishedWorld(relics:readonly string[],current:string){
+  const pending=new Set(relics);
+  const candidates=worlds.filter(([, ,group])=>catalog.some(relic=>relic.group===group&&pending.has(relic.id)));
+  const otherWorlds=candidates.filter(([id])=>id!==current);
+  const choices=otherWorlds.length?otherWorlds:candidates;
+  return choices[Math.floor(Math.random()*choices.length)]?.[0];
+}
 const sessionDiscoveries=new Set<string>();
 
 function readSavedDiscoveries(key:string):string[]{

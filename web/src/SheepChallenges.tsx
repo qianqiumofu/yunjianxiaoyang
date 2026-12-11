@@ -77,17 +77,31 @@ const questionIds = catalog.map(relic=>relic.id);
 type Progress = {details: string[]; answers: string[]};
 export const challengeCompletedEvent='sheep-challenges-completed';
 
-function foundPatternCount(details:readonly string[]){
+function foundPatternIds(details:readonly string[]){
   const found=new Set<string>();
   for(const detail of details){
     const pattern=detailPatterns.get(detail);
     if(pattern)found.add(pattern);
   }
-  return found.size;
+  return found;
+}
+
+export function challengeTotals(progress:Progress){
+  return {
+    patterns: {found:foundPatternIds(progress.details).size,total:requiredPatternCount},
+    answers: {found:progress.answers.length,total:questionIds.length},
+  };
+}
+
+export function unfinishedPatternRelics(details:readonly string[]){
+  const found=foundPatternIds(details);
+  return Object.entries(hotspots)
+    .filter(([, targets])=>targets.some(([pattern])=>!found.has(pattern)))
+    .map(([id])=>id);
 }
 
 function isComplete(progress:Progress){
-  return foundPatternCount(progress.details)===requiredPatternCount&&progress.answers.length===questionIds.length;
+  return foundPatternIds(progress.details).size===requiredPatternCount&&progress.answers.length===questionIds.length;
 }
 
 function readProgress():Progress{

@@ -328,9 +328,7 @@ button.round-close.round-close {
 .portal.portal-tab-1 .portal-section-title h2 { font-size: clamp(19px, 3vw, 28px); }
 .portal.portal-tab-1 .portal-section-title p { font-size: 12px; }
 
-.portal .portal-header,
-.base-study .scene-header.creek-header,
-.ceramic-study .scene-header.creek-header {
+.portal .portal-header {
   width: 100%;
   height: auto;
   min-height: 0;
@@ -349,16 +347,11 @@ button.round-close.round-close {
 }
 
 @media (max-width: 760px) {
-  .portal .portal-header,
-  .base-study .scene-header.creek-header,
-  .ceramic-study .scene-header.creek-header {
+  .portal .portal-header {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: 54px 48px;
     padding: 16px 5%;
     gap: 12px 10px;
   }
 
-  .scene-header.creek-header .portal-brand {
-    grid-column: 1 / -1;
-  }
 }

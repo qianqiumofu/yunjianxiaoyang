@@ -39,7 +39,7 @@ export default function BaseStudy(){
   const [angle,setAngle]=useState(0),[view,setView]=useState<StudyView>('full'),[reset,setReset]=useState(0),[motion,setMotion]=useState(true),[reservations,setReservations]=useState(false);
 
   return <div className="base-study">
-    <SceneHeader current="garden" hasMarkers={motion}/>
+    <SceneHeader current="garden"/>
     <main className="study-main">
       <Canvas style={{filter:"saturate(1.50)"}} orthographic shadows="percentage" frameloop="demand" dpr={[1,1.5]} camera={{position:[10,12,12],near:.1,far:80,zoom:65}} gl={{antialias:true,stencil:true,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.16}}>
         <color attach="background" args={['#f5f1e7']}/><ambientLight intensity={.58}/><hemisphereLight args={['#fff6dd','#a2a88f',.86]}/><GardenLighting/><directionalLight position={[5,3,-5]} intensity={.35} color="#eef5ef"/>

@@ -34,7 +34,7 @@ export default function SceneStudy({season,title,eyebrow,description,details,clo
   useEffect(()=>{document.title=`云间寻小羊 · ${title}`},[title]);
   useEffect(()=>{if(!reference)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setReference(false)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[reference]);
   return <div className={`ceramic-study seasonal-study season-${season}`}>
-    <SceneHeader current={season} hasMarkers={season==='bronze'}/>
+    <SceneHeader current={season}/>
     <main className="creek-main">
       <Canvas orthographic shadows dpr={[1,1.5]} camera={{position:[17*Math.SQRT1_2,10.65,17*Math.SQRT1_2],zoom:40,near:.1,far:150}} gl={{antialias:true,stencil:true,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.03}}>
         <color attach="background" args={[season==='stone'?'#fae4d4':'#edf2f2']}/>

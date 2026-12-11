@@ -1,6 +1,18 @@
+:root {
+  --sheep-complete-border: #916627;
+  --sheep-complete-paper: #f1d285;
+  --sheep-complete-ink: #553a17;
+  --sheep-complete-shadow: #58411d38;
+}
 .magnifier-progress-image {
   position: relative;
   display: block;
+}
+.magnifier-progress-badge[data-complete="true"] {
+  border-color: var(--sheep-complete-border);
+  background: var(--sheep-complete-paper);
+  color: var(--sheep-complete-ink);
+  box-shadow: 0 1px 3px var(--sheep-complete-shadow);
 }
 .magnifier-progress-badge {
   position: absolute;

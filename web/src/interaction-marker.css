@@ -3,10 +3,6 @@
   pointer-events: none;
 }
 
-:is(.base-study, .ceramic-study):has(> .scene-header .scene-marker-toggle[aria-pressed="false"]) .interaction-marker-anchor {
-  visibility: hidden;
-}
-
 .interaction-marker {
   --marker-gold: #f4cf76;
   position: relative;

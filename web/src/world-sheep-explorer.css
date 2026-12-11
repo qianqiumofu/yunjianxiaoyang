@@ -24,7 +24,7 @@
   --roster-line: #d6e5dc;
   --roster-active: #dbece1;
 }
-.world-explorer-scene { min-width: 0; min-height: 0; overflow: clip; }
+.world-explorer-scene { min-width: 0; min-height: 0; overflow: clip; container: scene / inline-size; }
 .world-explorer-scene > :is(.base-study, .ceramic-study) { height: 100%; min-height: 0; }
 .world-sheep-roster {
   width: 100%;
@@ -92,11 +92,11 @@
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  border: 1px solid #916627;
+  border: 1px solid var(--sheep-complete-border);
   border-radius: 50%;
-  background: #f1d285;
-  color: #553a17;
-  box-shadow: 0 1px 3px #58411d38;
+  background: var(--sheep-complete-paper);
+  color: var(--sheep-complete-ink);
+  box-shadow: 0 1px 3px var(--sheep-complete-shadow);
 }
 .world-sheep-answer-badge svg { width: 12px; height: 12px; }
 @media (prefers-reduced-motion: no-preference) {

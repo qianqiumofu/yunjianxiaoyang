@@ -29,6 +29,21 @@
   animation:ending-congratulate .6s ease-out both;
 }
 .ending-confetti{position:absolute;inset:0}
+.ending-skip {
+  position: relative;
+  z-index: 3;
+  padding: 7px 12px;
+  border: 1px solid #bda57e;
+  border-radius: 20px;
+  background: #faf1de;
+  color: #674828;
+  font: 13px/1.4 system-ui,sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ending-skip:focus-visible { outline: 2px solid #9c6335; outline-offset: 2px; }
+.ending-celebration .ending-skip { position: absolute; top: 18px; right: 18px; }
+.ending-skip-row { position: sticky; top: 5px; z-index: 3; display: flex; justify-content: flex-end; align-items: flex-start; height: 0; padding: 0 12px; }
 .ending-confetti-launch{position:absolute;bottom:18%;width:0;height:0}
 .ending-confetti-left{left:12%}
 .ending-confetti-right{right:12%}
@@ -211,6 +226,11 @@
 .ending-unsealed .ending-seal{animation:ending-seal .43s both}
 .ending-unsealed .ending-paper{animation:ending-unfold 1.25s .85s both}
 .ending-unsealed .ending-paper h1{animation-delay:1.85s}
+.ending-instant .ending-envelope { display: none; }
+.ending-instant .ending-paper,
+.ending-instant .ending-line,
+.ending-instant .ending-character,
+.ending-instant + .ending-actions { animation: none; }
 @keyframes ending-backdrop-enter{from{opacity:0}to{opacity:1}}
 @keyframes ending-envelope-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes ending-envelope{0%,58%{opacity:1;transform:none}100%{opacity:0;transform:translateY(36px) scale(.94);visibility:hidden}}
