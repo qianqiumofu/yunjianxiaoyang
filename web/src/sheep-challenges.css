@@ -34,7 +34,8 @@
   min-width: 0;
   padding-block-start: 9px;
 }
-.portal-modal .portal-relic-media > img {
+.portal-modal .portal-relic-media > .magnifier-progress-image { width: fit-content; max-width: 100%; }
+.portal-modal .portal-relic-media > .magnifier-progress-image > img {
   display: block;
   width: auto;
   height: auto;
@@ -45,7 +46,7 @@
   margin-block-start: 0;
 }
 @media (max-width: 600px) {
-  .portal-modal .portal-relic-media > img { max-height: 220px; }
+  .portal-modal .portal-relic-media > .magnifier-progress-image > img { max-height: 220px; }
 }
 .pattern-hunt > button {
   margin-top: 12px;
@@ -91,6 +92,18 @@
   border: 1px solid #fffced;
   border-radius: 50%;
   box-shadow: 0 0 0 1px #3f553a;
+}
+.pattern-hunt-highlight {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  min-width: 20px;
+  min-height: 20px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffdf55;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #654913, 0 0 8px 3px #ffda5366;
+  pointer-events: none;
 }
 .pattern-hunt-locked {
   display: grid;

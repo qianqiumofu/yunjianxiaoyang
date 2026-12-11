@@ -63,8 +63,9 @@
   background: transparent;
   text-align: start;
 }
-.world-sheep-locate img { width: 42px; height: 42px; object-fit: contain; flex: none; }
-.world-sheep-locate span { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.world-sheep-avatar { flex: none; }
+.world-sheep-avatar img { display: block; width: 42px; height: 42px; object-fit: contain; }
+.world-sheep-locate > span:last-child { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
 .world-sheep-roster .world-sheep-view {
   font-size: 11px;
   min-height: 32px;

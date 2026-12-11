@@ -1,0 +1,30 @@
+.magnifier-progress-image {
+  position: relative;
+  display: block;
+}
+.magnifier-progress-badge {
+  position: absolute;
+  z-index: 2;
+  inset: 7px 7px auto auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border: 1px solid #628064;
+  border-radius: 20px;
+  background: #f8f6e8;
+  color: #314d39;
+  box-shadow: 0 1px 3px #24352433;
+  font: 600 10px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.magnifier-progress-badge[data-compact="true"] {
+  inset: auto 0 0 auto;
+  padding: 2px;
+}
+.magnifier-progress-badge[data-compact="true"] svg {
+  width: 12px;
+  height: 12px;
+}

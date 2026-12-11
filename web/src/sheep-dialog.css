@@ -1,0 +1,238 @@
+.scene-sheep-dialog {
+  --card-accent: color-mix(in srgb, var(--sheep-card-tone) 93%, var(--sheep-color));
+  --card-ink: color-mix(in srgb, var(--card-accent) 55%, #211919);
+  --card-paper: color-mix(in srgb, var(--card-accent) 9%, #fffaf0);
+  --card-line: color-mix(in srgb, var(--card-accent) 28%, #fffaf0);
+  --card-tint: color-mix(in srgb, var(--card-accent) 16%, #fffaf0);
+  --card-surface: color-mix(in srgb, var(--card-accent) 4%, #fffdf8);
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(960px, calc(100vw - 28px));
+  height: min(590px, calc(100dvh - 28px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 19px;
+  overflow: hidden;
+  color: var(--card-ink);
+  background: var(--card-paper);
+  box-shadow: 0 16px 52px #241c173d;
+  font: 14px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+}
+.scene-sheep-dialog::backdrop { background: #322b246b; }
+.sheep-dialog-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 17px 19px 19px;
+  border: 1px solid var(--card-line);
+  border-radius: inherit;
+}
+.sheep-dialog-name { margin: 0 44px 0 0; font: 600 clamp(19px, 3vw, 26px)/1.2 serif; }
+.scene-sheep-dialog .round-close { position: absolute; top: 12px; right: 13px; }
+.sheep-dialog-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--card-line); }
+.scene-sheep-dialog .sheep-dialog-tabs button {
+  flex: 0 0 auto;
+  padding: 6px 13px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 7px 7px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.scene-sheep-dialog .sheep-dialog-tabs button[aria-selected="true"] {
+  background: var(--card-tint);
+  border-bottom-color: var(--card-accent);
+  font-weight: 600;
+}
+.scene-sheep-dialog :focus-visible { outline: 2px solid var(--card-accent); outline-offset: -2px; }
+.scene-sheep-dialog [role="tabpanel"] { min-height: 0; }
+.sheep-dialog-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 100%;
+  gap: 12px;
+}
+.sheep-dialog-media, .sheep-dialog-sheet, .sheep-archive-reading {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sheep-dialog-media { background: var(--card-tint); }
+.sheep-dialog-sheet, .sheep-archive-reading { background: var(--card-surface); }
+.sheep-dialog-portrait {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.sheep-dialog-portrait img, .sheep-dialog-photo-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sheep-dialog-portrait img {
+  box-sizing: border-box;
+  object-fit: contain;
+  padding: 12px 15px 36px;
+}
+.sheep-portrait-switch {
+  position: absolute;
+  inset: auto 8px 7px;
+  width: fit-content;
+  margin: auto;
+  padding: 3px 9px;
+  border-radius: 15px;
+  background: var(--card-surface);
+  font: 11px/1.4 system-ui, sans-serif;
+}
+.sheep-dialog-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 2dvh, 18px);
+  padding: clamp(10px, 2vw, 21px);
+}
+.sheep-dialog-facts { display: grid; gap: 5px; margin: 0; }
+.sheep-dialog-fact {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--card-line);
+}
+.sheep-dialog-facts dt { font-weight: 600; }
+.sheep-dialog-facts dd { margin: 0; overflow-wrap: anywhere; }
+.sheep-dialog-content p { margin: 0; }
+.sheep-dialog-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.scene-sheep-dialog .sheep-dialog-action {
+  padding: 4px 10px;
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  color: inherit;
+  background: var(--card-tint);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sheep-dialog-layout .pattern-hunt-inline {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.pattern-hunt-fit {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  min-height: 0;
+  margin: 7px 7px 0;
+}
+.pattern-hunt-fit .pattern-hunt-photo {
+  width: min(100cqw, calc(100cqh * var(--hunt-photo-ratio, 1)));
+  max-width: none;
+  border-radius: 7px;
+}
+.pattern-hunt-fit .pattern-hunt-lens { width: 68px; height: 68px; }
+.pattern-hunt-caption {
+  box-sizing: border-box;
+  padding: 5px 9px 7px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.pattern-hunt-caption p { margin: 2px 0 0; }
+.pattern-hunt-caption-heading { display: flex; justify-content: space-between; gap: 6px; font-weight: 650; }
+.pattern-hunt-caption-heading button { padding: 0 3px; color: inherit; background: transparent; border: 0; text-decoration: underline; }
+.sheep-archive-information {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+.sheep-archive-information:has(.sheep-pattern-finds) { gap: 8px; }
+.sheep-archive-reading {
+  padding: 12px 15px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--card-line) var(--card-paper);
+}
+.sheep-archive-reading p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheep-archive-reading::-webkit-scrollbar { width: 7px; }
+.sheep-archive-reading::-webkit-scrollbar-track { background: var(--card-paper); }
+.sheep-archive-reading::-webkit-scrollbar-thumb {
+  border: 1px solid var(--card-paper);
+  border-radius: 8px;
+  background: var(--card-line);
+}
+.sheep-pattern-finds {
+  padding: 7px 10px 9px;
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  background: var(--card-surface);
+}
+.sheep-pattern-finds h3 { margin: 0 0 5px; font-size: 12px; font-weight: 650; }
+.sheep-pattern-finds-list {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheep-pattern-finds-list li {
+  display: grid;
+  flex: 1 1 0;
+  max-width: 68px;
+  min-width: 0;
+  gap: 1px;
+  justify-items: center;
+  padding: 3px 2px;
+  border: 1px dashed var(--card-line);
+  border-radius: 8px;
+  color: var(--card-ink);
+  background: var(--card-paper);
+  text-align: center;
+}
+.sheep-pattern-finds-list li[data-found="true"] { border-style: solid; background: var(--card-tint); }
+.sheep-pattern-finds-image {
+  display: grid;
+  width: 100%;
+  height: clamp(22px, 5.5dvh, 38px);
+  place-items: center;
+  font: 600 21px/1 serif;
+}
+.sheep-pattern-finds-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sheep-pattern-finds-name { max-width: 100%; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+
+@media (max-width: 570px) and (min-height: 530px) {
+  .scene-sheep-dialog { height: min(680px, calc(100dvh - 18px)); width: calc(100vw - 18px); }
+  .sheep-dialog-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: 43% minmax(0, 1fr); gap: 8px; }
+}
+@media (max-height: 610px), (max-width: 570px) {
+  .sheep-dialog-card { gap: 6px; padding: 10px; }
+  .scene-sheep-dialog { font-size: 13px; line-height: 1.45; }
+  .sheep-dialog-details { gap: 7px; padding: 8px 10px; }
+  .sheep-archive-reading { padding: 8px 9px; }
+  .pattern-hunt-caption { font-size: 11px; }
+}
+@media (max-height: 400px) {
+  .scene-sheep-dialog { font-size: 12px; line-height: 1.35; }
+  .sheep-dialog-facts { gap: 3px; }
+  .sheep-dialog-fact { padding-bottom: 2px; }
+  .sheep-dialog-card { gap: 4px; }
+  .sheep-dialog-tabs button { padding-block: 4px; }
+}

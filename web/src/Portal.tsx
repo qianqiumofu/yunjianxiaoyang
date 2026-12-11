@@ -1,6 +1,7 @@
 import {prefetchSceneSheep} from './sceneSheepImages';
 import SiteBrand from './SiteBrand';
-import {ChallengeStatus,PatternHunt,useSheepChallenges} from './SheepChallenges';
+import {ChallengeStatus,PatternHunt,patternHuntProgress,useSheepChallenges} from './SheepChallenges';
+import MagnifierProgressBadge from './MagnifierProgressBadge';
 import RoundClose from './RoundClose';
 import Intro from './Intro';
 import HomeBackdrop from './HomeBackdrop';
@@ -161,7 +162,8 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
               </button>)}
             </div>
             <DiscoverCarousel key={group+cardJump.version} initialRelicId={cardJump.id}
-              items={catalog.filter(relic=>relic.group===group)} found={found} onDiscover={discover}
+              items={catalog.filter(relic=>relic.group===group)} found={found}
+              patternProgress={id=>patternHuntProgress(id,progress.details)} onDiscover={discover}
               onDetails={relic=>{discover(relic);setSelected(relic)}}/>
           </>}
           {tab===1&&<Suspense fallback={<div className="sheep-world-map"><p className="portal-module-status" role="status">正在加载地图…</p></div>}>
@@ -189,7 +191,10 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
         <article>
           <RoundClose className="portal-close" aria-label="关闭档案" onClick={()=>archive.current?.close()} autoFocus/>
           <div className="portal-relic-media">
-            <img src={photoPreview(selected.id)} alt={selected.name} fetchPriority="high"/>
+            <div className="magnifier-progress-image">
+              <img src={photoPreview(selected.id)} alt={selected.name} fetchPriority="high"/>
+              <MagnifierProgressBadge progress={patternHuntProgress(selected.id,progress.details)}/>
+            </div>
             <PatternHunt key={selected.id} relic={selected} details={progress.details} onFind={id=>record('details',id)}/>
           </div>
           <div>

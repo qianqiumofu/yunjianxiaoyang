@@ -1,6 +1,7 @@
 import NavigationChevron from './NavigationChevron';
 import {useRef, useState, type CSSProperties, type PointerEvent} from 'react';
 import catalog from './catalog.json';
+import MagnifierProgressBadge,{magnifierProgressLabel,type MagnifierProgress} from './MagnifierProgressBadge';
 
 import './discover.css';
 
@@ -35,7 +36,10 @@ function Corner(){
 
 function FramePattern(){return <svg className="discover-frame-pattern" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><rect x="6" y="6" width="288" height="388" rx="17"/><path d="M56 22h60m68 0h60M56 378h60m68 0h60M22 57v109m0 68v109M278 57v109m0 68v109M125 22h8l5-5h24l5 5h8m-50 356h8l5 5h24l5-5h8M22 177v9l-5 5v18l5 5v9m256-46v9l5 5v18l-5 5v9"/><path d="m145 22 5-5 5 5-5 5Zm0 356 5-5 5 5-5 5ZM22 195l5 5-5 5-5-5Zm256 0 5 5-5 5-5-5Z"/><path d="M64 28h39m94 0h39M64 372h39m94 0h39M28 72v66m244-66v66M28 262v66m244-66v66"/></svg>}
 
-export default function DiscoverCarousel({items,initialRelicId,found,onDiscover,onDetails}:{items:Relic[];initialRelicId?:string;found:string[];onDiscover:(r:Relic)=>void;onDetails:(r:Relic)=>void}){
+export default function DiscoverCarousel({items,initialRelicId,found,patternProgress,onDiscover,onDetails}:{
+  items:Relic[];initialRelicId?:string;found:string[];patternProgress:(id:string)=>MagnifierProgress;
+  onDiscover:(r:Relic)=>void;onDetails:(r:Relic)=>void;
+}){
   const [active,setActive]=useState(()=>Math.max(0,items.findIndex(item=>item.id===initialRelicId)));
   const [photo,setPhoto]=useState(false);
   const start=useRef<{x:number;y:number;id:number}|null>(null),swiped=useRef(false);
@@ -57,9 +61,11 @@ export default function DiscoverCarousel({items,initialRelicId,found,onDiscover,
         let offset=(i-active+items.length)%items.length;if(offset>items.length/2)offset-=items.length;
         if(Math.abs(offset)>3)return null;
         const central=offset===0,known=found.includes(r.id),back=central&&photo&&known;
+        const progress=patternProgress(r.id);
+        const label=central?(known?`${r.name}，${back?'文物原图，点击返回羊羊':'羊羊卡面，点击或上滑查看文物原图'}`:'点击揭晓这只羊羊'):'切换到相邻卡牌';
 
         return <div className={'discover-slot '+(central?'is-active':'')} style={{'--offset':offset,'--distance':Math.abs(offset),zIndex:10-Math.abs(offset)} as CSSProperties} key={r.id}>
-          <button className={'discover-card '+(back?'is-photo':'')+(known?' is-known':'')} data-relic={r.id} data-face={back?'photo':known?'sheep':'silhouette'} aria-label={central?(known?`${r.name}，${back?'文物原图，点击返回羊羊':'羊羊卡面，点击或上滑查看文物原图'}`:'点击揭晓这只羊羊'):'切换到相邻卡牌'} aria-current={central?'true':undefined} tabIndex={central?0:-1}
+          <button className={'discover-card '+(back?'is-photo':'')+(known?' is-known':'')} data-relic={r.id} data-face={back?'photo':known?'sheep':'silhouette'} aria-label={progress.total?`${label}，${magnifierProgressLabel(progress)}`:label} aria-current={central?'true':undefined} tabIndex={central?0:-1}
             onPointerDown={central?e=>{swiped.current=false;start.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId)}:undefined}
             onPointerUp={central?finish:undefined} onPointerCancel={()=>{start.current=null;swiped.current=true}}
             onClick={()=>{if(swiped.current){swiped.current=false;return}if(!central){setActive(i);setPhoto(false)}else flip()}}>
@@ -76,6 +82,7 @@ export default function DiscoverCarousel({items,initialRelicId,found,onDiscover,
                 </>}
               </div>
             </div>
+            <MagnifierProgressBadge progress={progress}/>
           </button>
         </div>
       })}

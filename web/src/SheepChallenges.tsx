@@ -164,12 +164,17 @@ export function PatternHunt({relic,details,onFind,inline=false}:{relic:typeof ca
   const [attempt,setAttempt]=useState(0);
   const [aim,setAim]=useState({x:50,y:50});
   const photo=useRef<HTMLDivElement>(null);
+  const visibleImage=useRef<HTMLImageElement>(null);
   const [size,setSize]=useState({width:0,height:0});
+  const [ratio,setRatio]=useState(1);
   const [message,setMessage]=useState('');
+  const [misses,setMisses]=useState(0);
   const targets=hotspots[relic.id]??[];
   const related=patterns.some(pattern=>pattern.relics.includes(relic.id));
   const isHunt=targets.length>0;
   const remaining=targets.filter(([id])=>!details.includes(`${relic.id}:${id}`));
+  const highlighted=misses>=3?remaining[0]:undefined;
+  const photoUrl=original==='ready'?relic.image:photoPreview(relic.id);
   useEffect(()=>{
     if(!activeHunt)return;
     let active=true;
@@ -194,7 +199,11 @@ export function PatternHunt({relic,details,onFind,inline=false}:{relic:typeof ca
   if(!inline&&!isHunt&&!related)return null;
 
   function locate(x:number,y:number){
-    if(!isHunt||original!=='ready')return;
+    if(!isHunt)return;
+    if(!visibleImage.current?.complete||!visibleImage.current.naturalWidth){
+      setMessage('照片正在加载，请稍后再试。');
+      return;
+    }
     let hit:Hotspot|undefined;
     let closest=Infinity;
     for(const target of remaining){
@@ -206,8 +215,13 @@ export function PatternHunt({relic,details,onFind,inline=false}:{relic:typeof ca
         closest=distance;
       }
     }
-    if(!hit){setMessage(remaining.length?'这里还没有找到新纹样，换个位置试试。':'这张照片的纹样已找齐。');return;}
+    if(!hit){
+      if(remaining.length)setMisses(count=>Math.min(3,count+1));
+      setMessage(remaining.length?'这里没有找到新纹样，换个位置试试。':'这张照片的纹样已找齐。');
+      return;
+    }
     const name=patterns.find(pattern=>pattern.id===hit[0])?.name??'纹样';
+    setMisses(0);
     onFind(`${relic.id}:${hit[0]}`);
     setMessage(inline?`找到${name}了！`:`找到${name}了！可以打开它的介绍。`);
   }
@@ -217,9 +231,11 @@ export function PatternHunt({relic,details,onFind,inline=false}:{relic:typeof ca
     setAim({x:100*(event.clientX-bounds.left)/bounds.width,y:100*(event.clientY-bounds.top)/bounds.height});
   }
 
-  const content=<>
-      <p>{isHunt?'在照片上拖动放大镜，点击找到的纹样。也可用方向键移动，按 Enter 确认。':'这张原图暂未标出可验证的纹样位置。可以移动放大镜观察文物细节。'}</p>
-      <div ref={photo} className="pattern-hunt-photo" tabIndex={0} role="group" aria-label="文物照片与放大镜"
+  const radius=inline?34:42;
+  const feedback=(misses>0?remaining[0]?.[5]:undefined)
+    ??(message||(isHunt&&remaining.length===0?'纹样已找齐。':'移动放大镜观察细节，点击确认。'));
+  const picture=<div ref={photo} className="pattern-hunt-photo" tabIndex={0} role="group" aria-label="文物照片与放大镜"
+        style={inline?{'--hunt-photo-ratio':ratio} as CSSProperties:undefined}
         onPointerDown={moveLens}
         onPointerMove={moveLens}
         onClick={event=>{
@@ -235,19 +251,41 @@ export function PatternHunt({relic,details,onFind,inline=false}:{relic:typeof ca
             setAim(({x,y})=>({x:Math.max(0,Math.min(100,x+step[0])),y:Math.max(0,Math.min(100,y+step[1]))}));
           }
         }}>
-        <img src={original==='ready'?relic.image:photoPreview(relic.id)} alt={relic.name} draggable={false}/>
-        {original==='ready'&&<span aria-hidden="true" className="pattern-hunt-lens" style={{
-          '--lens-x':`${aim.x}%`,'--lens-y':`${aim.y}%`,backgroundImage:`url("${relic.image}")`,
+        <img ref={visibleImage} src={photoUrl} alt={relic.name} draggable={false}
+          onLoad={inline?event=>{
+            const {naturalWidth,naturalHeight}=event.currentTarget;
+            if(naturalHeight)setRatio(naturalWidth/naturalHeight);
+          }:undefined}/>
+        {size.width>0&&size.height>0&&<span aria-hidden="true" className="pattern-hunt-lens" style={{
+          '--lens-x':`${aim.x}%`,'--lens-y':`${aim.y}%`,backgroundImage:`url("${photoUrl}")`,
           backgroundSize:`${size.width*2}px ${size.height*2}px`,
-          backgroundPosition:`${42-size.width*aim.x/50}px ${42-size.height*aim.y/50}px`,
+          backgroundPosition:`${radius-size.width*aim.x/50}px ${radius-size.height*aim.y/50}px`,
         } as CSSProperties}/>}
+        {highlighted&&<span className="pattern-hunt-highlight" aria-hidden="true"
+          style={{left:`${highlighted[1]}%`,top:`${highlighted[2]}%`,
+            width:`${highlighted[3]*2}%`,height:`${highlighted[4]*2}%`}}/>}
+      </div>;
+  const retry=original==='failed'&&<button type="button" className="portal-cta"
+    onClick={()=>{setOriginal('loading');setAttempt(count=>count+1)}}>重试加载原图</button>;
+  if(inline)return <section className="pattern-hunt pattern-hunt-inline sheep-dialog-media" aria-label="用放大镜观察文物">
+    <div className="pattern-hunt-fit">{picture}</div>
+    <div className="pattern-hunt-caption">
+      <div className="pattern-hunt-caption-heading">
+        <span>放大镜</span>
+        {isHunt&&<span>{targets.length-remaining.length} / {targets.length}</span>}
+        {retry}
       </div>
-      {original==='failed'&&<button type="button" className="portal-cta" onClick={()=>{setOriginal('loading');setAttempt(count=>count+1)}}>重试加载原图</button>}
+      <p role="status">{feedback}</p>
+    </div>
+  </section>;
+
+  const content=<>
+      <p>{isHunt?'在照片上拖动放大镜，点击找到的纹样。也可用方向键移动，按 Enter 确认。':'这张原图暂未标出可验证的纹样位置。可以移动放大镜观察文物细节。'}</p>
+      {picture}
+      {retry}
       {isHunt&&<p>已找到 {targets.length-remaining.length} / {targets.length} 处纹样</p>}
-      {(isHunt||message)&&<p role="status">{message||remaining[0]?.[5]||'照片上的定位任务已完成。'}</p>}
-      {message&&remaining.length>0&&<p>找纹样提示 · {remaining[0][5]}</p>}
+      {isHunt&&<p role="status">{feedback}</p>}
   </>;
-  if(inline)return <section className="pattern-hunt pattern-hunt-inline" aria-label="用放大镜观察文物">{content}</section>;
 
   return <section className="pattern-hunt">
     <button type="button" className="portal-cta onward-button" aria-haspopup="dialog" onClick={()=>setOpen(true)}
@@ -260,6 +298,33 @@ export function PatternHunt({relic,details,onFind,inline=false}:{relic:typeof ca
 
 export function canFindPattern(relic:string,pattern:string){
   return hotspots[relic]?.some(([id])=>id===pattern)??false;
+}
+
+export function patternHuntProgress(relicId:string,details:readonly string[]){
+  const targets=hotspots[relicId]??[];
+  return {
+    found:targets.filter(([id])=>details.includes(`${relicId}:${id}`)).length,
+    total:targets.length,
+  };
+}
+
+export function PatternFinds({relicId,details}:{relicId:string;details:readonly string[]}){
+  const targets=hotspots[relicId]??[];
+  if(!targets.length)return null;
+  return <section className="sheep-pattern-finds" aria-label="纹样收集">
+    <h3>纹样收集</h3>
+    <ul className="sheep-pattern-finds-list" aria-live="polite">
+      {targets.map(([id])=>{
+        const pattern=details.includes(`${relicId}:${id}`)?patterns.find(item=>item.id===id):undefined;
+        return <li key={id} data-found={Boolean(pattern)}>
+          <span className="sheep-pattern-finds-image">
+            {pattern?<img src={pattern.image} alt="" decoding="async"/>:<span aria-hidden="true">?</span>}
+          </span>
+          <span className="sheep-pattern-finds-name">{pattern?.name??'待发现'}</span>
+        </li>;
+      })}
+    </ul>
+  </section>;
 }
 
 export function SheepQuestion({id,progress,onCorrect}:{id:string;progress:Progress;onCorrect:()=>void}){

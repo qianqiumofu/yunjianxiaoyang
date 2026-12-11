@@ -2,6 +2,8 @@ import {useCallback,useMemo,useState,type ReactNode} from 'react';
 import catalog from './catalog.json';
 import {sheepArt} from './DiscoverCarousel';
 import {greetSheep} from './SheepDialogue';
+import {patternHuntProgress,useSheepChallenges} from './SheepChallenges';
+import MagnifierProgressBadge,{magnifierProgressLabel} from './MagnifierProgressBadge';
 import {sheepGuideTitle,useDiscoveries,worlds} from './worldProgress';
 import {WorldSheepContext,type SceneSheep} from './worldSheepContext';
 import type {RelicSheepId} from './landscape/catalogSheepProfiles';
@@ -16,6 +18,7 @@ export default function WorldSheepExplorer({scene,children}:{scene:string;childr
   const [sheepObjects]=useState(()=>new Map<RelicSheepId,SceneSheep>());
   const highlighted=focused??recent;
   const {found,recordDiscovery}=useDiscoveries();
+  const {progress}=useSheepChallenges();
   const meet=useCallback((id:RelicSheepId)=>{
     setRecent(id);
     recordDiscovery(id);
@@ -39,11 +42,16 @@ export default function WorldSheepExplorer({scene,children}:{scene:string;childr
           {sheep.map(relic=>{
             const id=relic.id as RelicSheepId;
             const unlocked=found.includes(id);
+            const hunt=patternHuntProgress(id,progress.details);
+            const label=focused===id?`取消聚焦${relic.name}`:`聚焦${relic.name}`;
             return <li key={id} data-highlighted={highlighted===id}>
               <button type="button" className="world-sheep-locate" aria-pressed={focused===id}
-                aria-label={focused===id?`取消聚焦${relic.name}`:`聚焦${relic.name}`}
+                aria-label={hunt.total?`${label}，${magnifierProgressLabel(hunt)}`:label}
                 onClick={()=>{setRecent(null);setFocused(current=>current===id?null:id)}}>
-                <img src={sheepArt(id)} alt="" decoding="async"/>
+                <span className="world-sheep-avatar magnifier-progress-image">
+                  <img src={sheepArt(id)} alt="" decoding="async"/>
+                  <MagnifierProgressBadge progress={hunt} compact/>
+                </span>
                 <span>{relic.name}</span>
               </button>
               <button type="button" className="world-sheep-view" disabled={!unlocked}
