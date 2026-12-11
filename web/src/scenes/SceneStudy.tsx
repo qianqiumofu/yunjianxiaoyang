@@ -1,3 +1,4 @@
+import SheepFocusCamera from '../SheepFocusCamera';
 import WorldFirstFrame from '../WorldFirstFrame';
 import RoundClose from '../RoundClose';
 import SceneHeader from '../SceneHeader';
@@ -25,7 +26,7 @@ function Camera({reset,view}:{reset:number;view:SceneCloseup|null}){
     const orbit=controls as unknown as {target:T.Vector3;update:()=>void}|null;
     orbit?.target.copy(target); orbit?.update();
   },[camera,size,controls,reset,view]);
-  return <WorldFirstFrame ready={Boolean(controls)&&size.width>0&&size.height>0}/>;
+  return <><SheepFocusCamera/><WorldFirstFrame ready={Boolean(controls)&&size.width>0&&size.height>0}/></>;
 }
 
 export default function SceneStudy({season,title,eyebrow,description,details,closeups,children}:{season:'stone'|'bronze';title:string;eyebrow:string;description:string;details:string;closeups:readonly SceneCloseup[];children:(motion:boolean)=>ReactNode}){

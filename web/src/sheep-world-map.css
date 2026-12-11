@@ -71,21 +71,19 @@
   justify-content: center;
   gap: 12px;
   padding: 20px;
+  visibility: visible;
 }
-.sheep-map-fallback .sheep-map-portal {
-  border: 3px solid #b38d50;
-  background: #fff4d3;
+.sheep-world-map:has(.sheep-map-fallback)::after { display: none; }
+.sheep-map-fallback a {
+  padding: 8px 14px;
+  border: 1px solid #b9c8b4;
+  border-radius: 18px;
+  background: #fbfaf3;
+  color: #456045;
+  text-decoration: none;
 }
-.sheep-map-fallback .sheep-map-portal:is(:hover, :focus-visible) {
-  box-shadow: 0 0 16px 4px #ffbf69d9;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sheep-map-fallback .sheep-map-portal {
-    transition: transform 160ms ease, box-shadow 160ms ease;
-  }
-  .sheep-map-fallback .sheep-map-portal:is(:hover, :focus-visible) {
-    transform: translateY(-4px);
-  }
+.sheep-map-fallback a:is(:hover, :focus-visible) {
+  background: #e4eadb;
 }
 
 @media (max-width: 760px) {

@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react';
 import catalog from './catalog.json';
 
 export const worlds=[
@@ -8,16 +9,61 @@ export const worlds=[
   ['stone','朴石郊原','雕塑'],
 ] as const;
 
-export const discoveriesKey='sheep-discoveries';
-export const discoveriesToUnlock=2;
+export const sheepGuideTitle='吉羊图鉴';
 
-export function readDiscoveries():string[]{
+const discoveriesKey='sheep-discoveries';
+const legacyMetSheepKey='sheep-met-in-world';
+const discoveriesChanged='sheep:discoveries';
+const relicIds=new Set(catalog.map(relic=>relic.id));
+const sessionDiscoveries=new Set<string>();
+
+function readSavedDiscoveries(key:string):string[]{
   try{
-    const saved:unknown=JSON.parse(localStorage.getItem(discoveriesKey)??'[]');
-    return Array.isArray(saved)?saved.filter((id):id is string=>typeof id==='string'):[];
+    const saved:unknown=JSON.parse(localStorage.getItem(key)??'[]');
+    return Array.isArray(saved)?saved.filter((id):id is string=>typeof id==='string'&&relicIds.has(id)):[];
   }catch{
     return [];
   }
+}
+
+function readDiscoveries():string[]{
+  return [...new Set([
+    ...readSavedDiscoveries(discoveriesKey),
+    ...readSavedDiscoveries(legacyMetSheepKey),
+    ...sessionDiscoveries,
+  ])];
+}
+
+function recordDiscovery(id:string){
+  if(!relicIds.has(id))return;
+  const found=readDiscoveries();
+  if(found.includes(id))return;
+  const next=[...found,id];
+  try{
+    localStorage.setItem(discoveriesKey,JSON.stringify(next));
+    sessionDiscoveries.clear();
+  }catch{
+    sessionDiscoveries.add(id);
+  }
+  window.dispatchEvent(new Event(discoveriesChanged));
+}
+
+export function useDiscoveries(){
+  const [found,setFound]=useState(readDiscoveries);
+  useEffect(()=>{
+    const refresh=()=>setFound(readDiscoveries());
+    function sync(event:StorageEvent){
+      if(event.key===discoveriesKey||event.key===legacyMetSheepKey||event.key===null)refresh();
+    }
+    window.addEventListener(discoveriesChanged,refresh);
+    window.addEventListener('storage',sync);
+    refresh();
+    return ()=>{
+      window.removeEventListener(discoveriesChanged,refresh);
+      window.removeEventListener('storage',sync);
+    };
+  },[]);
+  return {found,recordDiscovery};
 }
 
 export function discoveryCount(found:readonly string[],group:string){

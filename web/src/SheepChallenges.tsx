@@ -104,21 +104,28 @@ function readProgress():Progress{
   }
 }
 
+const challengeProgressChanged='sheep:challenge-progress';
+
 export function useSheepChallenges(){
   const [progress,setProgress]=useState(readProgress);
   useEffect(()=>{
+    const refresh=()=>setProgress(readProgress());
     function sync(event:StorageEvent){
-      if(event.key===progressKey||event.key===previousProgressKey||event.key===null)setProgress(readProgress());
+      if(event.key===progressKey||event.key===previousProgressKey||event.key===null)refresh();
     }
     window.addEventListener('storage',sync);
-    return ()=>window.removeEventListener('storage',sync);
+    window.addEventListener(challengeProgressChanged,refresh);
+    return ()=>{
+      window.removeEventListener('storage',sync);
+      window.removeEventListener(challengeProgressChanged,refresh);
+    };
   },[]);
   function record(kind:keyof Progress,id:string){
     const saved=readProgress();
     const next={details:[...new Set([...saved.details,...progress.details])],answers:[...new Set([...saved.answers,...progress.answers])]};
     if(!next[kind].includes(id))next[kind].push(id);
     localStorage.setItem(progressKey,JSON.stringify(next));
-    setProgress(next);
+    window.dispatchEvent(new Event(challengeProgressChanged));
     if(!isComplete(saved)&&isComplete(next))window.dispatchEvent(new Event(challengeCompletedEvent));
   }
   return {progress,record};
@@ -150,8 +157,9 @@ function ChallengeDialog({title,onClose,children}:{title:string;onClose:()=>void
   </dialog>;
 }
 
-export function PatternHunt({relic,details,onFind}:{relic:typeof catalog[number];details:string[];onFind:(id:string)=>void}){
+export function PatternHunt({relic,details,onFind,inline=false}:{relic:typeof catalog[number];details:string[];onFind:(id:string)=>void;inline?:boolean}){
   const [open,setOpen]=useState(false);
+  const activeHunt=inline||open;
   const [original,setOriginal]=useState<'loading'|'ready'|'failed'>('loading');
   const [attempt,setAttempt]=useState(0);
   const [aim,setAim]=useState({x:50,y:50});
@@ -163,7 +171,7 @@ export function PatternHunt({relic,details,onFind}:{relic:typeof catalog[number]
   const isHunt=targets.length>0;
   const remaining=targets.filter(([id])=>!details.includes(`${relic.id}:${id}`));
   useEffect(()=>{
-    if(!open)return;
+    if(!activeHunt)return;
     let active=true;
     const image=new Image();
     image.fetchPriority='high';
@@ -175,15 +183,15 @@ export function PatternHunt({relic,details,onFind}:{relic:typeof catalog[number]
       if(active)setOriginal('failed');
     }).finally(()=>window.clearTimeout(timeout));
     return ()=>{active=false;window.clearTimeout(timeout)};
-  },[open,relic.image,attempt]);
+  },[activeHunt,relic.image,attempt]);
   useEffect(()=>{
     const element=photo.current;
-    if(!open||!element)return;
+    if(!activeHunt||!element)return;
     const observer=new ResizeObserver(([entry])=>setSize({width:entry.contentRect.width,height:entry.contentRect.height}));
     observer.observe(element);
     return ()=>observer.disconnect();
-  },[open]);
-  if(!isHunt&&!related)return null;
+  },[activeHunt]);
+  if(!inline&&!isHunt&&!related)return null;
 
   function locate(x:number,y:number){
     if(!isHunt||original!=='ready')return;
@@ -201,7 +209,7 @@ export function PatternHunt({relic,details,onFind}:{relic:typeof catalog[number]
     if(!hit){setMessage(remaining.length?'这里还没有找到新纹样，换个位置试试。':'这张照片的纹样已找齐。');return;}
     const name=patterns.find(pattern=>pattern.id===hit[0])?.name??'纹样';
     onFind(`${relic.id}:${hit[0]}`);
-    setMessage(`找到${name}了！可以打开它的介绍。`);
+    setMessage(inline?`找到${name}了！`:`找到${name}了！可以打开它的介绍。`);
   }
 
   function moveLens(event:PointerEvent<HTMLDivElement>){
@@ -209,12 +217,7 @@ export function PatternHunt({relic,details,onFind}:{relic:typeof catalog[number]
     setAim({x:100*(event.clientX-bounds.left)/bounds.width,y:100*(event.clientY-bounds.top)/bounds.height});
   }
 
-  return <section className="pattern-hunt">
-    <button type="button" className="portal-cta onward-button" aria-haspopup="dialog" onClick={()=>setOpen(true)}
-      onPointerEnter={()=>prefetchOriginal(relic.image)} onFocus={()=>prefetchOriginal(relic.image)}>
-      🔍 用放大镜找纹样{isHunt&&` · ${targets.length-remaining.length}/${targets.length}`}
-    </button>
-    {open&&<ChallengeDialog title="用放大镜找纹样" onClose={()=>setOpen(false)}>
+  const content=<>
       <p>{isHunt?'在照片上拖动放大镜，点击找到的纹样。也可用方向键移动，按 Enter 确认。':'这张原图暂未标出可验证的纹样位置。可以移动放大镜观察文物细节。'}</p>
       <div ref={photo} className="pattern-hunt-photo" tabIndex={0} role="group" aria-label="文物照片与放大镜"
         onPointerDown={moveLens}
@@ -240,9 +243,18 @@ export function PatternHunt({relic,details,onFind}:{relic:typeof catalog[number]
         } as CSSProperties}/>}
       </div>
       {original==='failed'&&<button type="button" className="portal-cta" onClick={()=>{setOriginal('loading');setAttempt(count=>count+1)}}>重试加载原图</button>}
+      {isHunt&&<p>已找到 {targets.length-remaining.length} / {targets.length} 处纹样</p>}
       {(isHunt||message)&&<p role="status">{message||remaining[0]?.[5]||'照片上的定位任务已完成。'}</p>}
       {message&&remaining.length>0&&<p>找纹样提示 · {remaining[0][5]}</p>}
-    </ChallengeDialog>}
+  </>;
+  if(inline)return <section className="pattern-hunt pattern-hunt-inline" aria-label="用放大镜观察文物">{content}</section>;
+
+  return <section className="pattern-hunt">
+    <button type="button" className="portal-cta onward-button" aria-haspopup="dialog" onClick={()=>setOpen(true)}
+      onPointerEnter={()=>prefetchOriginal(relic.image)} onFocus={()=>prefetchOriginal(relic.image)}>
+      🔍 用放大镜找纹样{isHunt&&` · ${targets.length-remaining.length}/${targets.length}`}
+    </button>
+    {open&&<ChallengeDialog title="用放大镜找纹样" onClose={()=>setOpen(false)}>{content}</ChallengeDialog>}
   </section>;
 }
 

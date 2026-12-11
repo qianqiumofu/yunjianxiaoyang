@@ -1,8 +1,8 @@
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {Html, OrbitControls} from '@react-three/drei';
 import {useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {CatmullRomCurve3, Color, Group, Mesh, MeshStandardMaterial, Shape, Vector3} from 'three';
-import {discoveriesToUnlock, discoveryCount, worlds} from './worldProgress';
+import {CatmullRomCurve3, Group, Shape, Vector3} from 'three';
+import {worlds} from './worldProgress';
 import {prefetchSceneSheep} from './sceneSheepImages';
 import WorldFirstFrame from './WorldFirstFrame';
 import {WorldFirstFrameContext} from './worldFirstFrameContext';
@@ -290,45 +290,8 @@ function PortalLink({world,onHover,onFocusChange}:{world:typeof worlds[number];o
     onFocus={()=>{onFocusChange?.(true);prefetchSceneSheep(id)}} onBlur={()=>onFocusChange?.(false)}/>;
 }
 
-function RegionScenery({index,unlocked}:{index:number;unlocked:boolean}) {
-  const group=useRef<Group>(null);
-  const invalidate=useThree(state=>state.invalidate);
-  useLayoutEffect(()=>{
-    if(unlocked||!group.current)return;
-    const originalMaterials=new Map<MeshStandardMaterial,{color:Color;compile:MeshStandardMaterial['onBeforeCompile']}>();
-    group.current.traverse(object=>{
-      if(!(object instanceof Mesh))return;
-      const materials=Array.isArray(object.material)?object.material:[object.material];
-      for(const material of materials){
-        if(!(material instanceof MeshStandardMaterial)||originalMaterials.has(material))continue;
-        originalMaterials.set(material,{color:material.color.clone(),compile:material.onBeforeCompile});
-        const color=material.color;
-        const lightness=color.r*.2126+color.g*.7152+color.b*.0722;
-        color.setScalar(.12+lightness*.68);
-        material.onBeforeCompile=shader=>{
-          shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',
-            'gl_FragColor.rgb = vec3(dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722)));\n#include <colorspace_fragment>');
-        };
-        material.needsUpdate=true;
-      }
-    });
-    invalidate();
-    return ()=>{
-      originalMaterials.forEach((original,material)=>{
-        material.color.copy(original.color);
-        material.onBeforeCompile=original.compile;
-        material.needsUpdate=true;
-      });
-      invalidate();
-    };
-  },[unlocked,invalidate]);
-  return <group ref={group}><Terrain index={index}/><Scenery index={index}/></group>;
-}
-
-export default function SheepWorldMap({found}: {found: readonly string[]}) {
+export default function SheepWorldMap(){
   const [firstFrame,setFirstFrame]=useState(false);
-  const counts=worlds.map(([, ,group])=>discoveryCount(found,group));
-  const allLocked=counts.every(count=>count<discoveriesToUnlock);
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const routes=useMemo(()=>{
     const stops=regions.map(({position:[x,,z]})=>new Vector3(x,0,z+.62));
@@ -340,9 +303,9 @@ export default function SheepWorldMap({found}: {found: readonly string[]}) {
     ].map(points=>new CatmullRomCurve3(points));
   },[]);
   return <section className={`sheep-world-map ${firstFrame?'sheep-world-map-ready':''}`} aria-label="羊羊世界立体地图">
-    <Canvas className="sheep-map-stage" style={{visibility:firstFrame||reducedMotion?'visible':'hidden',filter:allLocked?'grayscale(1)':undefined}}
+    <Canvas className="sheep-map-stage" style={{visibility:firstFrame||reducedMotion?'visible':'hidden'}}
       orthographic camera={{position:[0,15+mapCameraOffsetY,13],near:.1,far:60}} dpr={[1,1.5]} frameloop={reducedMotion?'demand':'always'} shadows
-      fallback={<div className="sheep-map-fallback">{worlds.map((world,index)=>counts[index]>=discoveriesToUnlock&&<PortalLink key={world[0]} world={world}/>)}</div>}>
+      fallback={<div className="sheep-map-fallback">{worlds.map(([id,name])=><a key={id} href={`?scene=${id}`}>{name}</a>)}</div>}>
       <MapCamera/>
       <WorldFirstFrameContext.Provider value={()=>setFirstFrame(true)}>
         <WorldFirstFrame ready frames={reducedMotion?1:3}/>
@@ -354,13 +317,11 @@ export default function SheepWorldMap({found}: {found: readonly string[]}) {
       {routes.map((route,index)=><mesh key={index} position-y={.071} scale-y={.14} receiveShadow>
         <tubeGeometry args={[route,72,.15,8,false]}/><meshStandardMaterial color="#dcb882" roughness={.96}/>
       </mesh>)}
-      {worlds.map((world,index)=>{
-        const unlocked=counts[index]>=discoveriesToUnlock;
-        return <group key={world[0]} position={regions[index].position}>
-          <RegionScenery index={index} unlocked={unlocked}/>
-          {unlocked&&<WorldPortal index={index} world={world} reducedMotion={reducedMotion}/>}
-        </group>;
-      })}
+      {worlds.map((world,index)=><group key={world[0]} position={regions[index].position}>
+        <Terrain index={index}/>
+        <Scenery index={index}/>
+        <WorldPortal index={index} world={world} reducedMotion={reducedMotion}/>
+      </group>)}
     </Canvas>
   </section>;
 }

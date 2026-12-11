@@ -1,0 +1,166 @@
+.relic-opening {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: #304d40;
+}
+.relic-opening::backdrop { background: transparent; }
+.relic-opening-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.relic-opening-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 8% 77%, #f9fbf0 2%, transparent 43%),
+    radial-gradient(ellipse at 90% 27%, #f5faef 3%, transparent 44%),
+    radial-gradient(ellipse at 49% 42%, #fff9de 0%, #e4eddf 43%, #c1d8cb 100%);
+}
+.relic-opening-art {
+  position: relative;
+  width: min(62vw, 420px, 63dvh);
+  aspect-ratio: 1;
+}
+.relic-opening-art img,
+.relic-opening-character {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.relic-opening-art img {
+  object-fit: contain;
+  opacity: 0;
+}
+.relic-opening-object,
+.relic-opening-carved-head { transform-origin: 50% 31%; }
+.relic-opening-carved-head {
+  clip-path: polygon(34% 23%, 39% 17%, 47% 17%, 50% 20%, 54% 17%, 61% 17%, 66% 23%,
+    67% 29%, 63% 34%, 60% 36%, 58% 42%, 54% 45%, 48% 45%, 43% 42%, 41% 36%, 37% 34%, 33% 29%);
+}
+.relic-opening-sheep,
+.relic-opening-sheep-head { transform-origin: 43% 29%; }
+.relic-opening-sheep-head {
+  clip-path: polygon(17% 36%, 19% 27%, 21% 21%, 27% 16%, 33% 14%, 40% 16%, 45% 22%,
+    51% 18%, 60% 16%, 67% 18%, 72% 24%, 74% 32%, 71% 39%, 64% 43%, 52% 45%, 42% 44%,
+    36% 46%, 25% 46%, 19% 43%);
+}
+.relic-opening[data-phase="morphing"] .relic-opening-object {
+  animation: relic-opening-inspect 3.2s cubic-bezier(.37,.05,.3,1) both;
+}
+.relic-opening[data-phase="morphing"] .relic-opening-carved-head {
+  animation: relic-opening-carve 3.2s ease-in-out both;
+}
+.relic-opening[data-phase="morphing"] .relic-opening-sheep-head {
+  animation: relic-opening-form-head 3.2s ease-in-out both;
+}
+.relic-opening[data-phase="morphing"] .relic-opening-sheep {
+  animation: relic-opening-form-sheep 3.2s ease-in-out both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-sheep { opacity: 1; }
+.relic-opening[data-phase="flying"] .relic-opening-character {
+  animation: relic-opening-flight 1.7s linear both;
+}
+.relic-opening-cloud-bank {
+  position: absolute;
+  inset: -12%;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 16% 62%, #fbfcf6 14%, #eef4eadc 31%, transparent 48%),
+    radial-gradient(ellipse at 83% 47%, #fffef7 17%, #eef4e9de 36%, transparent 56%),
+    radial-gradient(ellipse at 51% 45%, #fafbf4 17%, #e9f2e9ef 47%, #ebf2e8 74%);
+}
+.relic-opening[data-phase="flying"] .relic-opening-cloud-bank {
+  animation: relic-opening-cloud-in 1.7s ease-in-out both;
+}
+.relic-opening[data-phase="covered"] .relic-opening-cloud-bank {
+  opacity: 1;
+  transform: scale(1.22);
+}
+.relic-opening[data-revealing="true"] .relic-opening-stage {
+  animation: relic-opening-reveal 650ms cubic-bezier(.24,.54,.35,1) both;
+}
+.relic-opening[data-revealing="true"] button {
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.relic-opening-status {
+  position: absolute;
+  inset: auto 10% 16%;
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  animation: relic-opening-status-in .25s ease .25s both;
+}
+.relic-opening button {
+  position: absolute;
+  inset: auto 20px 20px auto;
+  padding: 10px 16px;
+  border: 1px solid #a5b7a8;
+  border-radius: 20px;
+  background: #fbf9ef;
+  color: inherit;
+  cursor: pointer;
+}
+
+@keyframes relic-opening-inspect {
+  0% { opacity: 0; transform: translateY(3%) scale(.96); }
+  14%, 23% { opacity: 1; transform: translateY(0) scale(1); }
+  47% { opacity: 1; transform: translateY(19%) scale(2.38); }
+  63%, 100% { opacity: 0; transform: translateY(19%) scale(2.45); }
+}
+@keyframes relic-opening-carve {
+  0%, 45% { opacity: 0; transform: translateY(19%) scale(2.38); }
+  50% { opacity: 1; transform: translateY(19%) scale(2.4); }
+  62% { opacity: .85; transform: translate(-5%, 14%) rotate(7deg) skewY(-8deg) scale(1.66, 1.83); }
+  76%, 100% { opacity: 0; transform: translate(-11%, 4%) rotate(12deg) skewY(-10deg) scale(1.2, 1.38); }
+}
+@keyframes relic-opening-form-head {
+  0%, 53% { opacity: 0; transform: translate(8%, 19%) rotate(-10deg) scale(.9, 1.26); }
+  68% { opacity: 1; transform: translate(4%, 10%) rotate(-4deg) scale(.94, 1.08); }
+  82% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); }
+  96%, 100% { opacity: 0; transform: translate(0, 0) rotate(0) scale(1); }
+}
+@keyframes relic-opening-form-sheep {
+  0%, 60% { opacity: 0; transform: translate(5%, 15%) scale(.8, .25); }
+  75% { opacity: .45; transform: translate(2%, 6%) scale(.92, .72); }
+  91%, 100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes relic-opening-flight {
+  0% { opacity: 1; transform: perspective(680px) translate(0, 0) rotateY(0) rotate(0) scale(1);
+    animation-timing-function: cubic-bezier(.24,.66,.4,1); }
+  27% { opacity: 1; transform: perspective(680px) translate(1%, 4%) rotateY(34deg) rotate(11deg) scale(.98, .94);
+    animation-timing-function: cubic-bezier(.72,.02,.86,.42); }
+  78% { opacity: 1; transform: perspective(680px) translate(-35%, -28%) rotateY(55deg) rotate(20deg) scale(.42);
+    animation-timing-function: ease-out; }
+  100% { opacity: 0; transform: perspective(680px) translate(-64%, -59%) rotateY(60deg) rotate(22deg) scale(.13); }
+}
+@keyframes relic-opening-cloud-in {
+  0%, 39% { opacity: 0; transform: translate(-14%, -9%) scale(.8); }
+  68% { opacity: .46; transform: translate(-5%, -3%) scale(1.02); }
+  91%, 100% { opacity: 1; transform: translate(0, 0) scale(1.22); }
+}
+@keyframes relic-opening-reveal {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.075); }
+}
+@keyframes relic-opening-status-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .relic-opening[data-revealing="true"] .relic-opening-stage { animation-duration: .2s; }
+  @keyframes relic-opening-reveal { from { opacity: 1; } to { opacity: 0; } }
+}

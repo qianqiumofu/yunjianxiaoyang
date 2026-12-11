@@ -51,7 +51,7 @@
   margin-top: 12px;
   margin-inline-start: 0;
 }
-.portal-modal .pattern-hunt-photo {
+.pattern-hunt-photo {
   position: relative;
   width: 100%;
   max-width: 420px;
@@ -61,7 +61,7 @@
   cursor: crosshair;
   touch-action: none;
 }
-.portal-modal .pattern-hunt-photo img {
+.pattern-hunt-photo img {
   display: block;
   width: 100%;
   height: auto;

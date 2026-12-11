@@ -1,6 +1,7 @@
 import RoundClose from './RoundClose';
 import {useEffect,useId,useRef,useState} from 'react';
 import {motifOffsets,patternStickers as patterns} from './patternStickers';
+import {sheepGuideTitle} from './worldProgress';
 
 type Pattern=(typeof patterns)[number];
 
@@ -54,7 +55,7 @@ export default function PatternQuiz({learned,onLearn,onExplore}:{learned:string[
       {showCompletion?<div className="pattern-card-content">
         <RoundClose type="button" className="pattern-card-close" aria-label="关闭闯关提示" onClick={()=>dialog.current?.close()}/>
         <h3 id={titleId} role="status">你已经熟悉了所有纹样，开始探索闯关吧！</h3>
-        <button className="portal-cta onward-button" type="button" onClick={()=>{dialog.current?.close();onExplore()}}>前往寻羊揭谜→</button>
+        <button className="portal-cta onward-button" type="button" onClick={()=>{dialog.current?.close();onExplore()}}>前往{sheepGuideTitle} →</button>
       </div>:question&&<div className="pattern-card-content">
         <RoundClose type="button" className="pattern-card-close" aria-label="关闭纹样问答" onClick={()=>dialog.current?.close()}/>
         <h3 id={titleId}>这是什么纹样？</h3>

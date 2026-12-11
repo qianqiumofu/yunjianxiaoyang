@@ -1,3 +1,4 @@
+import SheepFocusCamera from '../SheepFocusCamera';
 import SceneCloseups from '../SceneCloseups';
 import WorldFirstFrame from '../WorldFirstFrame';
 import SceneHeader from '../SceneHeader';
@@ -22,7 +23,7 @@ function Camera({view,reset}:{view:View;reset:number}){
     cam.position.copy(target).add(new T.Vector3(Math.sin(az)*Math.sin(polar)*24,Math.cos(polar)*24,Math.cos(az)*Math.sin(polar)*24));
     cam.lookAt(target);const fit=view==='full'?[14.7*8.8/9,13*8.8/9]:view==='bamboo'?[6.5,8.3]:view==='water'?[6.5,5.5]:[4.4,4.5];
     cam.zoom=Math.min(size.width/fit[0],size.height/fit[1]);cam.updateProjectionMatrix();ctrl?.target.copy(target);ctrl?.update();
-  },[view,reset,camera,controls,size]);return <WorldFirstFrame ready={Boolean(controls)&&size.width>0&&size.height>0}/>;
+  },[view,reset,camera,controls,size]);return <><SheepFocusCamera/><WorldFirstFrame ready={Boolean(controls)&&size.width>0&&size.height>0}/></>;
 }
 
 export default function CeramicStudy(){

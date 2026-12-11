@@ -1,4 +1,4 @@
-import {Suspense,useEffect,useMemo,useRef} from 'react';
+import {Suspense,useContext,useEffect,useMemo,useRef} from 'react';
 import {useFrame,useThree,type ThreeEvent} from '@react-three/fiber';
 import * as T from 'three';
 import type {LandscapeConfig,SheepConfig,Point2} from './config';
@@ -10,6 +10,7 @@ import {catalogSheepProfiles} from './catalogSheepProfiles';
 import {gardenSheepLegPose,gardenSheepRig} from './gardenSheepLeg';
 import {plantShadow} from './plantGeometry';
 import {greetSheep} from '../SheepDialogue';
+import {WorldSheepContext} from '../worldSheepContext';
 
 type Navigation=ReturnType<typeof sheepNavigation>;
 type NavigationProps={landscape:LandscapeConfig;navigationOverride?:Navigation}|{landscape?:never;navigationOverride:Navigation};
@@ -17,6 +18,9 @@ const lastHoverRefresh=new WeakMap<HTMLCanvasElement,number>();
 
 export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;motion?:boolean;driveFrames?:boolean;actors:Map<string,Point2>}){
   const {config,motion=true,driveFrames=true,actors}=props;
+  const explorer=useContext(WorldSheepContext);
+  const sheepObjects=explorer?.sheepObjects;
+  const highlighted=Boolean(config.relicId&&explorer?.highlighted===config.relicId);
   const root=useRef<T.Group>(null),body=useRef<T.Group>(null),legs=useRef<T.Group|null>(null);
   const gait=useMemo(()=>new T.Vector2(),[]);
   const {landscape,navigationOverride}=props;
@@ -29,21 +33,40 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
   const {get}=useThree();
   const drag=useRef<{pointer:number;plane:T.Plane;point:T.Vector3;offset:Point2;finish:()=>void}|null>(null);
   const press=useRef({x:0,y:0,moved:false});
+  const hovered=useRef(false);
+  const dragged=useRef(false);
   useEffect(()=>()=>drag.current?.finish(),[]);
   const clearance=config.relicId?Math.max(.45,config.scale*1.18):.78;
 
+  useEffect(()=>{
+    const id=config.relicId,object=root.current;
+    if(!id||!object||!sheepObjects)return;
+    sheepObjects.set(id,object);
+    invalidate();
+    return ()=>{
+      if(sheepObjects.get(id)===object)sheepObjects.delete(id);
+    };
+  },[config.relicId,invalidate,sheepObjects]);
+
   function showOutline(visible:boolean){
     body.current?.traverse(object=>{
-      if(object.userData.isSheepGoldOutline)object.visible=visible;
+      if(object.userData.isSheepGoldOutline)object.visible=visible||highlighted;
     });
     invalidate();
   }
+  useEffect(()=>{
+    body.current?.traverse(object=>{
+      if(object.userData.isSheepGoldOutline)object.visible=hovered.current||highlighted;
+    });
+    invalidate();
+  },[highlighted,invalidate]);
 
   function beginDrag(event:ThreeEvent<PointerEvent>){
     const parent=root.current?.parent;
     if(!parent||event.button!==0||!event.isPrimary||drag.current)return;
     event.stopPropagation();
     press.current={x:event.clientX,y:event.clientY,moved:false};
+    dragged.current=false;
     const pointer=event.pointerId;
     const surface=event.nativeEvent.target;
     const s=state.current;
@@ -90,6 +113,10 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
       &&Math.hypot(x-p[0],z-p[1])<Math.hypot(s.x-p[0],s.z-p[1])))return;
     s.x=x;
     s.z=z;
+    if(!dragged.current&&config.relicId){
+      dragged.current=true;
+      explorer?.meet(config.relicId);
+    }
     actors.set(config.id,[x,z]);
     invalidate();
   }
@@ -139,18 +166,26 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
     finish={config.model==='celadon'?'celadon':config.model==='blue-white'?'porcelain':'enamel'}/>;
   return <group ref={root} name={`Sheep_${config.id}`} userData={{relicId:config.relicId}} position={[config.position[0],navigation.height(...config.position),config.position[1]]}>
     <mesh position={[0,.003,-.03]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[.65,.95]}/><meshBasicMaterial map={shadow} transparent depthWrite={false}/></mesh>
+    {highlighted&&<mesh position={[0,.035,0]} rotation={[-Math.PI/2,0,0]} renderOrder={1}>
+      <ringGeometry args={[config.scale*.92,config.scale*1.05,48]}/>
+      <meshBasicMaterial color="#ffe08a" toneMapped={false}/>
+    </mesh>}
     <group ref={body} scale={config.scale} onPointerDown={beginDrag} onPointerMove={moveDrag}
       onPointerOver={event=>{
         if(event.nativeEvent.pointerType!=='mouse')return;
         event.stopPropagation();
+        hovered.current=true;
         showOutline(true);
       }}
-      onPointerOut={()=>showOutline(false)}
-      onPointerCancel={()=>showOutline(false)}
+      onPointerOut={()=>{hovered.current=false;showOutline(false)}}
+      onPointerCancel={()=>{hovered.current=false;showOutline(false)}}
       onClick={event=>{
         if(!config.relicId)return;
         event.stopPropagation();
-        if(!press.current.moved&&event.delta<=5)greetSheep(config.relicId);
+        if(!press.current.moved&&event.delta<=5){
+          explorer?.meet(config.relicId);
+          greetSheep(config.relicId);
+        }
       }}>
       {config.relicId?<Suspense fallback={null}><ReferenceSheep id={config.relicId} gait={gait} fallback={fallbackSheep}/></Suspense>
         :fallbackSheep}

@@ -11,31 +11,3 @@ header .scene-nav button {
 }
 
 header .scene-nav :is(a, button):hover { background: var(--selected, #e3eadb); }
-
-.scene-locked-dialog {
-  width: min(390px, calc(100% - 36px));
-  box-sizing: border-box;
-  border: 1px solid var(--line, #dedecb);
-  border-radius: 22px;
-  padding: 24px;
-  color: var(--ink, #4d6244);
-  background: var(--panel, #faf7ed);
-  box-shadow: 0 14px 50px #333c3240;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.scene-locked-dialog::backdrop { background: #303a3159; }
-.scene-locked-dialog h2 { margin: 0 0 10px; font: inherit; font-size: 16px; font-weight: 700; }
-.scene-locked-dialog p { font: inherit; }
-.scene-locked-dialog button {
-  display: block;
-  margin-inline: auto;
-  padding: 8px 16px;
-  border: 1px solid var(--line, #dedecb);
-  border-radius: 18px;
-  background: var(--selected, #e3eadb);
-  color: inherit;
-  cursor: pointer;
-}

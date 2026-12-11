@@ -236,9 +236,129 @@ dialog.scene-sheep-dialog button.round-close svg {
 .scene-sheep-dialog :is(a, button):focus-visible { outline: 2px solid var(--card-ink); outline-offset: 3px; }
 .scene-sheep-dialog button.round-close:focus-visible { outline: none; }
 .scene-sheep-dialog button.round-close:focus-visible path { stroke-width: 2.5; }
+.sheep-dialog-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 15px 16px 0;
+  border-bottom: 1px solid var(--card-accent);
+}
+.scene-sheep-dialog .sheep-dialog-tabs button {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--card-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.scene-sheep-dialog .sheep-dialog-tabs button[aria-selected="true"] {
+  background: var(--card-tint);
+  border-color: var(--card-accent);
+  border-bottom-color: transparent;
+}
+.sheep-dialog-archive h2 { margin: 0 0 10px; font-size: 21px; }
+.scene-sheep-dialog .sheep-dialog-archive p {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1.7;
+}
+.scene-sheep-dialog .sheep-dialog-archive p::before { content: none; }
+.sheep-dialog-archive .pattern-hunt-photo + p { margin-top: 8px; }
+.sheep-dialog-archive .sheep-dialog-archive-text { margin-top: 16px; white-space: pre-wrap; }
 
 @media (max-width: 440px) {
   .sheep-dialog-profile { grid-template-columns: 1fr; }
   .sheep-dialog-portrait { min-height: clamp(115px, 31vw, 182px); }
   .scene-sheep-dialog p::before { inset: -7px auto auto 18%; transform: rotate(135deg); }
+}
+
+:is(.base-study, .ceramic-study) .scene-header.creek-header {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.scene-header .scene-library-actions {
+  display: flex;
+  gap: 5px;
+  justify-self: end;
+}
+.scene-header .scene-library-actions button {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--selected);
+  color: var(--ink);
+  font: 12px system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.scene-header .scene-library-actions button:hover,
+.scene-header .scene-library-actions button:focus-visible { background: var(--panel); }
+
+.scene-library-dialog {
+  box-sizing: border-box;
+  width: min(980px, calc(100vw - 32px));
+  height: min(720px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: transparent;
+}
+.scene-library-dialog::backdrop { background: #34443d70; }
+.scene-library-content { position: relative; height: 100%; }
+.scene-library-content .scene-library-close {
+  position: absolute;
+  z-index: 2;
+  inset: 10px 12px auto auto;
+}
+.scene-library-dialog .portal.portal-embedded {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.scene-library-dialog .portal-embedded .portal-main {
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding-inline: 4%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.scene-library-nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 56px 6px 14px;
+  border-bottom: 1px solid #deded0;
+}
+.portal .scene-library-nav button { border-radius: 16px; padding: 8px 12px; }
+.portal .scene-library-nav button[aria-current="page"] { background: #e4eadb; color: #3f5939; }
+.scene-library-dialog .portal-embedded .portal-section { grid-template-rows: minmax(0, 1fr); }
+.portal-relic-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.portal-relic-dialog::backdrop { background: transparent; }
+@media (max-width: 760px) {
+  :is(.base-study, .ceramic-study) .scene-header.creek-header:has(.scene-library-actions) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    padding: 8px 3%;
+    gap: 6px;
+  }
+  .scene-header.creek-header:has(.scene-library-actions) .portal-brand { grid-area: 1 / 1; }
+  .scene-header.creek-header .scene-library-actions { grid-area: 1 / 2; }
+  .scene-header .scene-library-actions button { padding: 7px 8px; font-size: 11px; }
+  .scene-library-dialog { width: calc(100vw - 14px); height: calc(100dvh - 14px); border-radius: 14px; }
 }

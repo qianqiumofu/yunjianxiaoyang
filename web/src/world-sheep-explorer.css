@@ -1,0 +1,117 @@
+.world-explorer {
+  position: relative;
+  display: grid;
+  --roster-width: clamp(215px, 20vw, 278px);
+  grid-template-columns: minmax(0, 1fr) var(--roster-width);
+  min-height: 600px;
+  height: 100dvh;
+  --roster-paper: #fcf8ed;
+  --roster-ink: #554b37;
+  --roster-line: #e4dcc8;
+  --roster-active: #f0e3c1;
+}
+.world-explorer[data-world="bronze"] {
+  --roster-paper: #f5f8f6;
+  --roster-ink: #344d47;
+  --roster-line: #dbe4de;
+  --roster-active: #e1ebdb;
+}
+.world-explorer[data-world="ceramic"] {
+  --roster-paper: #f2f8f4;
+  --roster-ink: #385e56;
+  --roster-line: #d6e5dc;
+  --roster-active: #dbece1;
+}
+.world-explorer-scene { min-width: 0; min-height: 0; }
+.world-explorer-scene > :is(.base-study, .ceramic-study) { height: 100%; min-height: 0; }
+.world-sheep-roster {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 14px 12px;
+  border-inline-start: 1px solid var(--roster-line);
+  background: var(--roster-paper);
+  color: var(--roster-ink);
+}
+.world-sheep-roster-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.world-sheep-roster h2 { margin: 0; font-size: 19px; }
+.world-sheep-roster-heading span { font-size: 12px; font-variant-numeric: tabular-nums; }
+.world-sheep-roster p { margin: 10px 0 18px; font-size: 12px; line-height: 1.5; }
+.world-sheep-roster ul { min-height: 0; overflow: auto; list-style: none; padding: 0 2px; margin: 0; }
+.world-sheep-roster li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  margin-bottom: 7px;
+  border: 1px solid var(--roster-line);
+  border-radius: 12px;
+  background: #ffffff66;
+}
+.world-sheep-roster li[data-highlighted="true"] { background: var(--roster-active); border-color: currentColor; }
+.world-sheep-roster button { color: inherit; font: inherit; cursor: pointer; }
+.world-sheep-roster button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.world-sheep-locate {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 45px;
+  border: 0;
+  padding: 3px;
+  background: transparent;
+  text-align: start;
+}
+.world-sheep-locate img { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.world-sheep-locate span { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.world-sheep-roster .world-sheep-view {
+  font-size: 11px;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid var(--roster-line);
+  border-radius: 8px;
+  background: var(--roster-active);
+}
+.world-sheep-roster .world-sheep-view:disabled { opacity: .65; background: transparent; cursor: default; }
+@media (max-width: 760px) {
+  .world-explorer { --roster-width: 0px; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .world-sheep-roster { padding: 8px 12px; border-inline-start: 0; border-top: 1px solid var(--roster-line); }
+  .world-sheep-roster h2 { font-size: 15px; }
+  .world-sheep-roster p { margin: 3px 0 6px; }
+  .world-sheep-roster ul { display: flex; gap: 7px; }
+  .world-sheep-roster li { flex: 0 0 180px; margin-bottom: 0; }
+}
+
+.world-explorer[data-roster-open="false"] { --roster-width: 0px; }
+.world-sheep-roster[hidden] { display: none; }
+.world-sheep-toggle {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  right: var(--roster-width);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 50px;
+  padding: 0 0 0 2px;
+  border: 1px solid var(--roster-line);
+  border-radius: 12px 0 0 12px;
+  background: var(--roster-paper);
+  color: var(--roster-ink);
+  cursor: pointer;
+}
+.world-sheep-toggle span {
+  width: 9px;
+  height: 13px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.world-sheep-toggle[aria-expanded="false"] span { transform: rotate(180deg); }
+.world-sheep-toggle:hover { background: var(--roster-active); }
+.world-sheep-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+@media (max-width: 760px) {
+  .world-sheep-toggle { width: 44px; min-height: 44px; }
+}

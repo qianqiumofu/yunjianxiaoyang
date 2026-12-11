@@ -1,3 +1,4 @@
+import SheepFocusCamera from './SheepFocusCamera';
 import SceneCloseups from './SceneCloseups';
 import WorldFirstFrame from './WorldFirstFrame';
 import SceneHeader from './SceneHeader';
@@ -32,7 +33,7 @@ function CameraRig({angle,view,reset}:{angle:number,view:StudyView,reset:number}
     const fit=view==='peony'?[3.1,3.0]:view==='pavilion'?[4.9,5.2]:view==='lake'?[6.3,5.5]:[14.7*8/9,13*8/9];
     const polar=view==='pavilion'?MAX_POLAR:POLAR;
     cam.position.set(target.x+r*Math.sin(polar)*Math.sin(az),target.y+r*Math.cos(polar),target.z+r*Math.sin(polar)*Math.cos(az));cam.lookAt(target);cam.zoom=Math.min(size.width/fit[0],size.height/fit[1]);cam.updateProjectionMatrix();ctrl?.target.copy(target);ctrl?.update();
-  },[angle,view,reset,camera,size.width,size.height,controls]);return <WorldFirstFrame ready={Boolean(controls)&&size.width>0&&size.height>0}/>;
+  },[angle,view,reset,camera,size.width,size.height,controls]);return <><SheepFocusCamera/><WorldFirstFrame ready={Boolean(controls)&&size.width>0&&size.height>0}/></>;
 }
 export default function BaseStudy(){
   const [angle,setAngle]=useState(0),[view,setView]=useState<StudyView>('full'),[reset,setReset]=useState(0),[motion,setMotion]=useState(true),[reservations,setReservations]=useState(false);
