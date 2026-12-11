@@ -115,37 +115,10 @@
   color: #54654b;
   font-size: 25px;
 }
-.sheep-challenge-status {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  column-gap: .4em;
-  margin: 10px 0;
-  font-weight: 700;
-  text-align: start;
-}
-.sheep-challenge-count {
-  grid-column: 2;
-}
-.portal-header-progress {
-  display: grid;
-  justify-items: end;
-  gap: 4px;
-  margin-inline-start: auto;
-  text-align: right;
-}
-.portal-header-progress .sheep-challenge-status {
-  margin: 0;
-  color: #52644b;
-  font-size: 12px;
-  line-height: 1.45;
-}
 .portal .portal-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-}
-.portal-header-progress {
-  justify-self: end;
 }
 @media (max-width: 760px) {
   .portal .portal-header {

@@ -269,6 +269,65 @@ button.round-close.round-close {
 
 .round-close svg { display: block; pointer-events: none; }
 
+.site-home-link {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line, #d9ddce);
+  border-radius: 50%;
+  background: var(--panel, #faf9f0);
+  color: var(--ink, #526c4d);
+}
+.site-home-link:hover { background: var(--selected, #e9eedf); }
+.site-home-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.portal.portal-tab-1 {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.portal.portal-tab-1 .portal-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+}
+.portal.portal-tab-1 .portal-header .portal-brand { grid-column: 1; }
+.portal.portal-tab-1 .portal-header .site-home-link { grid-column: 2; justify-self: end; }
+.portal.portal-tab-1 .portal-main {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding-inline: 4%;
+  overflow: hidden;
+}
+.portal.portal-tab-1 .portal-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 0;
+  border-top: none;
+}
+.portal.portal-tab-1 .portal-module {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.portal.portal-tab-1 .portal-section-title {
+  width: 100%;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.portal.portal-tab-1 .portal-section-title h2 { font-size: clamp(19px, 3vw, 28px); }
+.portal.portal-tab-1 .portal-section-title p { font-size: 12px; }
+
 .portal .portal-header,
 .base-study .scene-header.creek-header,
 .ceramic-study .scene-header.creek-header {
@@ -301,15 +360,5 @@ button.round-close.round-close {
 
   .scene-header.creek-header .portal-brand {
     grid-column: 1 / -1;
-  }
-
-  .scene-header.creek-header .scene-nav {
-    grid-area: 2 / 1;
-    justify-self: start;
-    justify-content: safe center;
-  }
-
-  .scene-header.creek-header .scene-header-actions {
-    grid-area: 2 / 2;
   }
 }

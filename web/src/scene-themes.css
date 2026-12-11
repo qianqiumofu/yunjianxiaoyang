@@ -7,10 +7,7 @@
 .ceramic-study,.base-study{background:var(--page);color:var(--ink)}
 .ceramic-study .creek-header,.ceramic-study .creek-footer,.base-study .study-header,.base-study .study-footer{background:var(--page);border-color:var(--line);color:var(--muted)}
 .ceramic-study .creek-brand,.ceramic-study .creek-title,.base-study .study-brand{color:var(--ink)}
-.ceramic-study .creek-title p,.ceramic-study .creek-title>span,.ceramic-study .creek-category,.ceramic-study .creek-help,.ceramic-study .creek-bottom,.ceramic-study .scene-home,.base-study .creek-title>span,.base-study .study-help,.base-study .study-brand span{color:var(--muted)}
-.ceramic-study .scene-nav,.base-study .scene-nav{border-color:var(--line);background:var(--panel)}
-.ceramic-study .scene-nav a,.base-study .scene-nav a{color:var(--muted)}
-.ceramic-study .scene-nav a.active,.base-study .scene-nav a.active{background:var(--selected);color:var(--ink)}
+.ceramic-study .creek-title p,.ceramic-study .creek-title>span,.ceramic-study .creek-category,.ceramic-study .creek-help,.ceramic-study .creek-bottom,.base-study .creek-title>span,.base-study .study-help,.base-study .study-brand span{color:var(--muted)}
 .ceramic-study .creek-controls,.ceramic-study .creek-reference,.base-study .study-controls,.base-study .reservation-toggle,.base-study .scene-color-control,.base-study .peony-angle-controls,.base-study .plant-detail-buttons button{background:var(--panel);border-color:var(--line);color:var(--ink)}
 .ceramic-study .creek-controls button,.base-study button{color:var(--ink);border-color:var(--line)}
 .ceramic-study .creek-controls button:hover,.base-study button:hover,.base-study button.selected{background:var(--selected)}

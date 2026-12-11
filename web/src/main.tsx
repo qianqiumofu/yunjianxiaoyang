@@ -17,8 +17,8 @@ const LegacyScene=lazy(()=>import('./LegacyScene'));
 const params=new URLSearchParams(location.search);
 const scene=params.get('scene');
 const endingPreview=params.get('ending')==='preview';
-const portalRequested=scene===null&&(params.has('tab')||params.get('intro')==='original');
 const relicOpeningRequested=params.get('intro')==='relic';
+const portalRequested=scene===null&&(!relicOpeningRequested||params.has('tab'));
 const worldScenes={
   bronze:()=>import('./bronze/BronzeStudy'),
   jade:()=>import('./jade/JadeStudy'),

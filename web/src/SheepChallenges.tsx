@@ -131,15 +131,6 @@ export function useSheepChallenges(){
   return {progress,record};
 }
 
-export function ChallengeStatus({progress}:{progress:Progress}){
-  const complete=isComplete(progress);
-  return <p className="sheep-challenge-status" role="status">
-    <span>{complete?'已通关！':'通关进度'} ·</span>
-    <span className="sheep-challenge-count">纹样细节 {foundPatternCount(progress.details)}/{requiredPatternCount}</span>
-    <span className="sheep-challenge-count">羊羊问答 {progress.answers.length}/{questionIds.length}</span>
-  </p>;
-}
-
 function ChallengeDialog({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}){
   const dialog=useRef<HTMLDialogElement>(null);
   const titleId=useId();

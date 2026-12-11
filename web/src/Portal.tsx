@@ -1,6 +1,6 @@
 import {prefetchSceneSheep} from './sceneSheepImages';
-import SiteBrand from './SiteBrand';
-import {ChallengeStatus,patternHuntProgress,useSheepChallenges} from './SheepChallenges';
+import SiteBrand,{HomeLink} from './SiteBrand';
+import {patternHuntProgress,useSheepChallenges} from './SheepChallenges';
 import RoundClose from './RoundClose';
 import Intro from './Intro';
 import HomeBackdrop from './HomeBackdrop';
@@ -9,7 +9,6 @@ import catalog from './catalog.json';
 import RelicArchive,{relicArchiveTheme} from './RelicArchive';
 import DiscoverCarousel, {loadDiscoverImages} from './DiscoverCarousel';
 import './portal.css';
-import './sheep-world-map.css';
 import {migratePatternProgress} from './patternStickers';
 import {PatternLibrary,type Sticker} from './Patterns';
 import {discoveryCount,sheepGuideTitle,useDiscoveries,worlds} from './worldProgress';
@@ -128,13 +127,7 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
         onClick={()=>{setPatternJump(undefined);switchTab(id)}}>{titles[id]}</button>)}
     </nav>:<header className="portal-header">
       <SiteBrand/>
-      <nav aria-label="主要模块">
-        <button aria-label="首页" title="首页" aria-current={tab===-1?'page':undefined} onClick={()=>switchTab(-1)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
-        </button>
-        <button onClick={()=>switchTab(1)} aria-current={tab===1?'page':undefined}>羊羊世界</button>
-      </nav>
-      <div className="portal-header-progress"><ChallengeStatus progress={progress}/></div>
+      {tab===1&&<HomeLink/>}
     </header>}
     <main className="portal-main" ref={main}>
       {tab===-1&&<section className="portal-hero">
@@ -142,7 +135,7 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
         <div className="portal-hero-copy">
           <h1 className="home-title"><span className="home-title-first">云里慢悠悠</span><span className="home-title-second">去找古小羊<span className="home-title-sheep">🐑</span></span></h1>
           <p>在软软的云间小世界里，藏着来自千百年前的吉羊纹样。</p>
-          <button className="portal-cta" onClick={()=>switchTab(1)}>开启云间小旅程 →</button>
+          <a className="portal-cta" href="?tab=worlds">开启云间小旅程 →</a>
           <p className="home-english">A LITTLE WANDER&nbsp;&nbsp; A LITTLE WONDER</p>
         </div>
       </section>}
@@ -169,8 +162,8 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
               patternProgress={id=>patternHuntProgress(id,progress.details)} onDiscover={discover}
               onDetails={relic=>{discover(relic);setSelected(relic)}}/>
           </>}
-          {tab===1&&<Suspense fallback={<div className="sheep-world-map"><p className="portal-module-status" role="status">正在加载地图…</p></div>}>
-            <SheepWorldMap/>
+          {tab===1&&<Suspense fallback={<p className="world-map-loading" role="status">正在加载地图…</p>}>
+            <SheepWorldMap fullscreen/>
           </Suspense>}
           {tab===2&&<Suspense>
             <Workshop unlocked={learned} onSave={work=>setWorks(value=>[work,...value])} onQuiz={()=>switchTab(4)}/>
