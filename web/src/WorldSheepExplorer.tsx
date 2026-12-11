@@ -1,10 +1,9 @@
 import {useCallback,useMemo,useState,type ReactNode} from 'react';
-import type {Object3D} from 'three';
 import catalog from './catalog.json';
 import {sheepArt} from './DiscoverCarousel';
 import {greetSheep} from './SheepDialogue';
 import {sheepGuideTitle,useDiscoveries,worlds} from './worldProgress';
-import {WorldSheepContext} from './worldSheepContext';
+import {WorldSheepContext,type SceneSheep} from './worldSheepContext';
 import type {RelicSheepId} from './landscape/catalogSheepProfiles';
 import './world-sheep-explorer.css';
 
@@ -14,7 +13,7 @@ export default function WorldSheepExplorer({scene,children}:{scene:string;childr
   const [open,setOpen]=useState(true);
   const [focused,setFocused]=useState<RelicSheepId|null>(null);
   const [recent,setRecent]=useState<RelicSheepId|null>(null);
-  const [sheepObjects]=useState(()=>new Map<RelicSheepId,Object3D>());
+  const [sheepObjects]=useState(()=>new Map<RelicSheepId,SceneSheep>());
   const highlighted=focused??recent;
   const {found,recordDiscovery}=useDiscoveries();
   const meet=useCallback((id:RelicSheepId)=>{

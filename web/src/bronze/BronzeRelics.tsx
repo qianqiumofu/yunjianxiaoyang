@@ -73,15 +73,42 @@ function chime(frequency:number){
   [1,2.76,5.4].forEach((ratio,i)=>{const oscillator=audio.createOscillator(),gain=audio.createGain();oscillator.type='sine';oscillator.frequency.value=frequency*ratio;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.13/(i+1),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+2.3);oscillator.connect(gain).connect(audio.destination);oscillator.start();oscillator.stop(now+2.4)});
   window.setTimeout(()=>void audio.close(),2600);
 }
+const chimeBeamY=1.9;
+const chimeBeamHeight=.26;
+const chimeBeamUnderside=chimeBeamY-chimeBeamHeight/2;
+const chimeHangerY=chimeBeamUnderside+.02;
+const bellTopY=1.36;
+
 function Bell({index,motion}:{index:number;motion:boolean}){
   const ref=useRef<T.Group>(null),swing=useRef(0);
   const size=1-index*.12;
+  const ropeLength=chimeHangerY-bellTopY+.015;
   const geometry=useMemo(()=>new T.LatheGeometry([[.36,0],[.38,.06],[.30,.15],[.27,.67],[.18,.78],[.08,.82],[.08,.74],[.12,.7],[.21,.62],[.24,.12],[.29,.05],[.29,0]].map(([r,y])=>new T.Vector2(r,y)),32),[]);
   useEffect(()=>()=>geometry.dispose(),[geometry]);
   useFrame((_,dt)=>{if(!motion)return;swing.current=Math.max(0,swing.current-dt);if(ref.current)ref.current.rotation.z=Math.sin(swing.current*18)*Math.min(.15,swing.current*.13)});
-  return <group ref={ref} position={[-1.25+index*.61,1.62,0]} onClick={e=>{e.stopPropagation();if(motion){swing.current=1.8;chime(220*Math.pow(2,index/5))}}}>
-    <mesh position={[0,-.12,0]}><cylinderGeometry args={[.018,.018,.24,6]}/><Metal color={edge}/></mesh>
-    <group position={[0,-.26-.82*size,0]} scale={[size,size,size*.72]}><mesh geometry={geometry} castShadow><Metal/></mesh><Ring radius={.30} y={.17} thickness={.023}/><Ring radius={.27} y={.6} thickness={.022}/>{[0,1,2].flatMap(row=>Array.from({length:9},(_,i)=>{const a=i*Math.PI*2/9;return <mesh key={`${row}-${i}`} position={[Math.sin(a)*.28,.27+row*.12,Math.cos(a)*.28]}><sphereGeometry args={[.025,6,5]}/><Metal color={edge}/></mesh>}))}</group>
+  return <group position={[-1.25+index*.61,chimeHangerY,0]}>
+    <mesh position={[0,chimeBeamUnderside-chimeHangerY,0]} castShadow>
+      <cylinderGeometry args={[.044,.033,.045,10]}/><Metal color={edge}/>
+    </mesh>
+    <group ref={ref} onClick={e=>{e.stopPropagation();if(motion){swing.current=1.8;chime(220*Math.pow(2,index/5))}}}>
+      <mesh position={[0,-ropeLength/2,0]} castShadow>
+        <cylinderGeometry args={[.018,.018,ropeLength,8]}/><Metal color={edge}/>
+      </mesh>
+      <group position={[0,bellTopY-chimeHangerY-.82*size,0]} scale={[size,size,size*.72]}><mesh geometry={geometry} castShadow><Metal/></mesh><Ring radius={.30} y={.17} thickness={.023}/><Ring radius={.27} y={.6} thickness={.022}/>{[0,1,2].flatMap(row=>Array.from({length:9},(_,i)=>{const a=i*Math.PI*2/9;return <mesh key={`${row}-${i}`} position={[Math.sin(a)*.28,.27+row*.12,Math.cos(a)*.28]}><sphereGeometry args={[.025,6,5]}/><Metal color={edge}/></mesh>}))}</group>
+    </group>
   </group>;
 }
-export function Chimes({motion}:{motion:boolean}){return <group name="BronzeChimes"><InteractionMarker height={2.85} foreground/>{[-1,1].map(side=><group key={side} position={[side*1.7,0,0]}><mesh position={[0,.88,0]} castShadow><boxGeometry args={[.22,1.76,.29]}/><Metal/></mesh><mesh position={[0,.11,0]} receiveShadow><boxGeometry args={[.6,.22,.65]}/><Metal/></mesh><mesh position={[0,.25,0]}><boxGeometry args={[.62,.09,.67]}/><meshStandardMaterial color={snow}/></mesh><Mask radius={.17} y={1.64} angle={0} scale={.45}/></group>)}<mesh position={[0,1.9,0]} castShadow><boxGeometry args={[3.9,.26,.32]}/><Metal/></mesh><mesh position={[0,2.06,0]} receiveShadow><boxGeometry args={[4.03,.13,.43]}/><meshStandardMaterial color={snow} roughness={1}/></mesh>{[0,1,2,3,4].map(i=><Bell key={i} index={i} motion={motion}/>)}</group>}
+export function Chimes({motion}:{motion:boolean}){
+  return <group name="BronzeChimes">
+    <InteractionMarker height={2.85} foreground/>
+    {[-1,1].map(side=><group key={side} position={[side*1.7,0,0]}>
+      <mesh position={[0,.88,0]} castShadow><boxGeometry args={[.22,1.76,.29]}/><Metal/></mesh>
+      <mesh position={[0,.11,0]} receiveShadow><boxGeometry args={[.6,.22,.65]}/><Metal/></mesh>
+      <mesh position={[0,.25,0]}><boxGeometry args={[.62,.09,.67]}/><meshStandardMaterial color={snow}/></mesh>
+      <Mask radius={.17} y={1.64} angle={0} scale={.45}/>
+    </group>)}
+    <mesh position={[0,chimeBeamY,0]} castShadow><boxGeometry args={[3.9,chimeBeamHeight,.32]}/><Metal/></mesh>
+    <mesh position={[0,2.06,0]} receiveShadow><boxGeometry args={[4.03,.13,.43]}/><meshStandardMaterial color={snow} roughness={1}/></mesh>
+    {[0,1,2,3,4].map(i=><Bell key={i} index={i} motion={motion}/>)}
+  </group>;
+}

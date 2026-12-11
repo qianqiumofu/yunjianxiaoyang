@@ -41,12 +41,12 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
   useEffect(()=>{
     const id=config.relicId,object=root.current;
     if(!id||!object||!sheepObjects)return;
-    sheepObjects.set(id,object);
+    sheepObjects.set(id,{object,scale:config.scale});
     invalidate();
     return ()=>{
-      if(sheepObjects.get(id)===object)sheepObjects.delete(id);
+      if(sheepObjects.get(id)?.object===object)sheepObjects.delete(id);
     };
-  },[config.relicId,invalidate,sheepObjects]);
+  },[config.relicId,config.scale,invalidate,sheepObjects]);
 
   function showOutline(visible:boolean){
     body.current?.traverse(object=>{
