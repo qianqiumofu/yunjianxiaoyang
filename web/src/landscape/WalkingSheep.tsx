@@ -1,12 +1,13 @@
 import {Suspense,useContext,useEffect,useMemo,useRef} from 'react';
 import {useFrame,useThree,type ThreeEvent} from '@react-three/fiber';
+import {Html} from '@react-three/drei';
 import * as T from 'three';
 import type {LandscapeConfig,SheepConfig,Point2} from './config';
 import {random} from './layout';
 import {sheepNavigation} from './sheepNavigation';
 import GardenSheep from './GardenSheep';
 import ReferenceSheep from './ReferenceSheep';
-import {catalogSheepProfiles} from './catalogSheepProfiles';
+import {catalogSheepProfiles,type RelicSheepId} from './catalogSheepProfiles';
 import {gardenSheepLegPose,gardenSheepRig} from './gardenSheepLeg';
 import {plantShadow} from './plantGeometry';
 import {greetSheep} from '../SheepDialogue';
@@ -16,8 +17,16 @@ type Navigation=ReturnType<typeof sheepNavigation>;
 type NavigationProps={landscape:LandscapeConfig;navigationOverride?:Navigation}|{landscape?:never;navigationOverride:Navigation};
 const lastHoverRefresh=new WeakMap<HTMLCanvasElement,number>();
 
-export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;motion?:boolean;driveFrames?:boolean;actors:Map<string,Point2>}){
-  const {config,motion=true,driveFrames=true,actors}=props;
+export type SheepReaction={
+  target:Point2;
+  until:number;
+  story?:{id:RelicSheepId;name:string;open:()=>void};
+};
+
+export default function WalkingSheep(props:NavigationProps&{
+  config:SheepConfig;motion?:boolean;driveFrames?:boolean;actors:Map<string,Point2>;reaction?:SheepReaction;
+}){
+  const {config,motion=true,driveFrames=true,actors,reaction}=props;
   const explorer=useContext(WorldSheepContext);
   const sheepObjects=explorer?.sheepObjects;
   const highlighted=Boolean(config.relicId&&explorer?.highlighted===config.relicId);
@@ -28,6 +37,7 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
     ?navigationOverride??sheepNavigation(landscape,.72*config.scale)
     :navigationOverride,[landscape,config.scale,navigationOverride]),shadow=useMemo(plantShadow,[]),{invalidate}=useThree();
   const profile=config.relicId?catalogSheepProfiles[config.relicId]:null;
+  const story=reaction?.story?.id===config.relicId?reaction?.story:undefined;
   const moves=motion&&!(profile&&('resting' in profile||'stationary' in profile));
   const state=useRef({x:config.position[0],z:config.position[1],target:null as Point2|null,wait:.5+random(config.seed)*1.8,phase:0,sequence:config.seed,yaw:config.relicId?random(config.seed+11)*Math.PI*2:0});
   const {get}=useThree();
@@ -53,6 +63,12 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
       if(object.userData.isSheepGoldOutline)object.visible=visible||highlighted;
     });
     invalidate();
+  }
+  function openInteraction(){
+    if(!config.relicId)return;
+    explorer?.meet(config.relicId);
+    if(story)story.open();
+    else greetSheep(config.relicId);
   }
   useEffect(()=>{
     body.current?.traverse(object=>{
@@ -126,7 +142,14 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
   useFrame(({gl,events},delta)=>{
     const r=root.current,b=body.current;if(!r||!b)return;const s=state.current,dt=Math.min(delta,.05);
     let distanceWalked=0;
-    if(moves&&!drag.current){
+    if(reaction&&performance.now()<reaction.until){
+      const [x,z]=reaction.target;
+      const heading=Math.atan2(x-s.x,z-s.z);
+      const difference=heading-s.yaw;
+      s.yaw+=Math.atan2(Math.sin(difference),Math.cos(difference))*Math.min(1,dt*9);
+      s.target=null;
+      s.wait=.45;
+    }else if(moves&&!drag.current){
       if(!s.target){s.wait-=dt;if(s.wait<=0){s.target=navigation.target([s.x,s.z],s.sequence+=17);if(!s.target)s.wait=1.2;}}
       if(s.target){
         const dx=s.target[0]-s.x,dz=s.target[1]-s.z,distance=Math.hypot(dx,dz);
@@ -165,6 +188,12 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
   const fallbackSheep=<GardenSheep white={config.model==='white-enamel'||config.model==='blue-white'} legs={legs}
     finish={config.model==='celadon'?'celadon':config.model==='blue-white'?'porcelain':'enamel'}/>;
   return <group ref={root} name={`Sheep_${config.id}`} userData={{relicId:config.relicId}} position={[config.position[0],navigation.height(...config.position),config.position[1]]}>
+    {story&&<Html center position={[0,config.scale*((profile?.headHeight??1)+.34),0]}
+      wrapperClass="sheep-story-marker" zIndexRange={[6,4]}>
+      <button type="button" className="sheep-story-question" title={`听${story.name}讲故事`}
+        aria-label={`听${story.name}讲故事`} onPointerDown={event=>event.stopPropagation()}
+        onClick={event=>{event.stopPropagation();openInteraction()}}>?</button>
+    </Html>}
     <mesh position={[0,.003,-.03]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[.65,.95]}/><meshBasicMaterial map={shadow} transparent depthWrite={false}/></mesh>
     {highlighted&&<mesh position={[0,.035,0]} rotation={[-Math.PI/2,0,0]} renderOrder={1}>
       <ringGeometry args={[config.scale*.92,config.scale*1.05,48]}/>
@@ -182,10 +211,7 @@ export default function WalkingSheep(props:NavigationProps&{config:SheepConfig;m
       onClick={event=>{
         if(!config.relicId)return;
         event.stopPropagation();
-        if(!press.current.moved&&event.delta<=5){
-          explorer?.meet(config.relicId);
-          greetSheep(config.relicId);
-        }
+        if(!press.current.moved&&event.delta<=5)openInteraction();
       }}>
       {config.relicId?<Suspense fallback={null}><ReferenceSheep id={config.relicId} gait={gait} fallback={fallbackSheep}/></Suspense>
         :fallbackSheep}
