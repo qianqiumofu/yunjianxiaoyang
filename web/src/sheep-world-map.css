@@ -212,7 +212,7 @@
 .sheep-map-labels {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 10;
   pointer-events: none;
 }
 .sheep-map-labels[hidden] { display: none; }
@@ -224,6 +224,7 @@
   font-size: clamp(11px, 1.4vw, 14px);
   text-decoration: none;
 }
+.world-map-explorer .sheep-map-labels .sheep-map-portal[data-region="bronze"] { z-index: 1; }
 .world-map-explorer-fullscreen .sheep-map-fallback {
   display: flex;
   flex-wrap: wrap;

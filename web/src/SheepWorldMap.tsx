@@ -1,6 +1,5 @@
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
-import {Html, OrbitControls} from '@react-three/drei';
-import type {CalculatePosition} from '@react-three/drei/web/Html';
+import {OrbitControls} from '@react-three/drei';
 import {useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject} from 'react';
 import {CatmullRomCurve3, Group, Shape, Vector3} from 'three';
 import {useDiscoveries,worlds} from './worldProgress';
@@ -254,21 +253,9 @@ const worldDescriptions:Record<WorldId,string>={
   stone:'在夕阳下的郊原与湿地边寻找石雕、陶塑和其他雕塑羊羊。',
 };
 
-const labelPoint=new Vector3();
-const placeRegionLabel:CalculatePosition=(marker,camera,{width,height})=>{
-  marker.getWorldPosition(labelPoint).project(camera);
-  const horizontalMargin=Math.min(43,width/2);
-  const verticalMargin=Math.min(23,height/2);
-  return [
-    Math.min(width-horizontalMargin,Math.max(horizontalMargin,(labelPoint.x+1)*width/2)),
-    Math.min(height-verticalMargin,Math.max(verticalMargin,(1-labelPoint.y)*height/2)),
-  ];
-};
-
-function WorldPortal({index,world,current,selected,reducedMotion,opensDialog,onSelect}:{
-  index:number;world:World;current:boolean;selected:boolean;reducedMotion:boolean;opensDialog:boolean;onSelect:()=>void;
+function WorldPortal({index,current,selected,reducedMotion,onSelect}:{
+  index:number;current:boolean;selected:boolean;reducedMotion:boolean;onSelect:()=>void;
 }){
-  const [,name]=world;
   const [hovered,setHovered]=useState(false);
   const active=current||selected||hovered;
   const ring=useRef<Group>(null);
@@ -292,14 +279,6 @@ function WorldPortal({index,world,current,selected,reducedMotion,opensDialog,onS
       <mesh rotation-z={Math.PI/4}><octahedronGeometry args={[.14]}/><meshStandardMaterial color="#ddfcf0" emissive="#7fdbc1" emissiveIntensity={active?1.35:.5}/></mesh>
       <pointLight color="#ffca7d" intensity={active?2.1:0} distance={1.8}/>
     </group>
-    {opensDialog&&<Html position={[0,.86,0]} center calculatePosition={placeRegionLabel}>
-      <button type="button" className="sheep-map-portal" aria-current={current?'location':undefined}
-        aria-label={`前往${name}`} aria-haspopup="dialog"
-        aria-pressed={selected} onPointerEnter={()=>setHovered(true)} onPointerLeave={()=>setHovered(false)}
-        onClick={event=>{event.stopPropagation();onSelect()}}>
-        {name}{current&&<span>当前位置</span>}
-      </button>
-    </Html>}
   </group>;
 }
 
@@ -319,7 +298,7 @@ function MapCamera({large}:{large:boolean}) {
   const height=useThree(state=>state.size.height);
   const camera=useThree(state=>state.camera);
   const fitZoom=Math.min(width/19.4,height/12.8);
-  const initialZoom=large?Math.min(width/13.8,height/8.1):fitZoom*1.08;
+  const initialZoom=large?Math.min(width/13.8,height/8.1):fitZoom*1.24;
   useLayoutEffect(()=>{
     camera.zoom=initialZoom;
     camera.updateProjectionMatrix();
@@ -328,22 +307,22 @@ function MapCamera({large}:{large:boolean}) {
     minPolarAngle={.26} maxPolarAngle={1.24} minZoom={fitZoom*.72} maxZoom={fitZoom*2.2}/>;
 }
 
-function MapRegionLabels({labels}:{labels:RefObject<(HTMLAnchorElement|null)[]>}){
+function MapRegionLabels({labels}:{labels:RefObject<(HTMLElement|null)[]>}){
   const anchors=useMemo(()=>regions.map(({position:[x,y,z]})=>new Vector3(x,y+.93,z+.62)),[]);
   const point=useRef(new Vector3());
   useFrame(({camera,size:{width,height}})=>{
     camera.updateMatrixWorld();
     const placed:{x:number;y:number}[]=[];
-    const xMargin=Math.min(45,width/2),yMargin=Math.min(22,height/2);
+    const xMargin=Math.min(48,width/2),yMargin=Math.min(26,height/2);
     anchors.forEach((anchor,index)=>{
       const label=labels.current[index];
       if(!label)return;
       point.current.copy(anchor).project(camera);
       const x=Math.min(width-xMargin,Math.max(xMargin,(point.current.x+1)*width/2));
       let y=Math.min(height-yMargin,Math.max(yMargin,(1-point.current.y)*height/2));
-      const overlaps=(candidate:number)=>placed.some(other=>Math.abs(other.x-x)<90&&Math.abs(other.y-candidate)<27);
+      const overlaps=(candidate:number)=>placed.some(other=>Math.abs(other.x-x)<96&&Math.abs(other.y-candidate)<36);
       if(overlaps(y)){
-        for(const offset of [-29,29,-58,58,-87,87,-116,116]){
+        for(const offset of [-38,38,-76,76,-114,114,-152,152]){
           const shifted=y+offset;
           if(shifted>=yMargin&&shifted<=height-yMargin&&!overlaps(shifted)){y=shifted;break}
         }
@@ -360,7 +339,7 @@ export default function SheepWorldMap({current,onReturn,fullscreen=false}:{
   current?:string;onReturn?:()=>void;fullscreen?:boolean;
 }){
   const [firstFrame,setFirstFrame]=useState(false);
-  const regionLabels=useRef<(HTMLAnchorElement|null)[]>([]);
+  const regionLabels=useRef<(HTMLElement|null)[]>([]);
   const [selected,setSelected]=useState<WorldId|null>(()=>fullscreen?null:worlds.find(([id])=>id===current)?.[0]??worlds[0][0]);
   const [confirming,setConfirming]=useState<WorldId|null>(null);
   const confirmDialog=useRef<HTMLDialogElement>(null);
@@ -414,7 +393,7 @@ export default function SheepWorldMap({current,onReturn,fullscreen=false}:{
           {worlds.map(([id,name])=><a key={id} href={`?scene=${id}`}>{name}</a>)}
         </nav>:<p className="sheep-map-fallback">请从场景列表选择目的地。</p>}>
         <MapCamera large={fullscreen}/>
-        {fullscreen&&<MapRegionLabels labels={regionLabels}/>}
+        <MapRegionLabels labels={regionLabels}/>
         <WorldFirstFrameContext.Provider value={()=>setFirstFrame(true)}>
           <WorldFirstFrame ready frames={reducedMotion?1:3}/>
         </WorldFirstFrameContext.Provider>
@@ -428,15 +407,22 @@ export default function SheepWorldMap({current,onReturn,fullscreen=false}:{
         {worlds.map((world,index)=><group key={world[0]} position={regions[index].position}>
           <Terrain index={index}/>
           <Scenery index={index}/>
-          <WorldPortal index={index} world={world} current={!fullscreen&&world[0]===current} selected={world[0]===selected}
-            reducedMotion={reducedMotion} opensDialog={!fullscreen} onSelect={()=>requestTravel(world[0])}/>
+          <WorldPortal index={index} current={!fullscreen&&world[0]===current} selected={world[0]===selected}
+            reducedMotion={reducedMotion} onSelect={()=>requestTravel(world[0])}/>
         </group>)}
       </Canvas>
-      {fullscreen&&<nav className="sheep-map-labels" aria-label="地图地区" hidden={!firstFrame}>
-        {worlds.map(([id,name],index)=><a key={id} ref={element=>{regionLabels.current[index]=element}}
-          className="sheep-map-portal" href={`?scene=${id}`} onPointerEnter={()=>prefetchSceneSheep(id)}
-          onFocus={()=>prefetchSceneSheep(id)}>{name}</a>)}
-      </nav>}
+      <nav className="sheep-map-labels" aria-label="地图地区" hidden={!firstFrame}>
+        {worlds.map(([id,name],index)=>fullscreen
+          ?<a key={id} ref={element=>{regionLabels.current[index]=element}} data-region={id}
+            className="sheep-map-portal" href={`?scene=${id}`} onPointerEnter={()=>prefetchSceneSheep(id)}
+            onFocus={()=>prefetchSceneSheep(id)}>{name}</a>
+          :<button key={id} ref={element=>{regionLabels.current[index]=element}} data-region={id}
+            className="sheep-map-portal" type="button" aria-current={id===current?'location':undefined}
+            aria-label={`前往${name}`} aria-haspopup="dialog" aria-pressed={id===selected}
+            onClick={()=>requestTravel(id)}>
+            {name}{id===current&&<span>当前位置</span>}
+          </button>)}
+      </nav>
     </div>
     {!fullscreen&&selected&&<div className="world-map-information">
       <ul className="world-map-regions" aria-label="场景进度">
