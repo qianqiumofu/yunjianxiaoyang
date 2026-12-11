@@ -308,7 +308,9 @@ export function patternHuntProgress(relicId:string,details:readonly string[]){
   };
 }
 
-export function PatternFinds({relicId,details}:{relicId:string;details:readonly string[]}){
+export function PatternFinds({relicId,details,onOpen}:{
+  relicId:string;details:readonly string[];onOpen?:(id:string)=>void;
+}){
   const targets=hotspots[relicId]??[];
   if(!targets.length)return null;
   return <section className="sheep-pattern-finds" aria-label="纹样收集">
@@ -316,11 +318,16 @@ export function PatternFinds({relicId,details}:{relicId:string;details:readonly 
     <ul className="sheep-pattern-finds-list" aria-live="polite">
       {targets.map(([id])=>{
         const pattern=details.includes(`${relicId}:${id}`)?patterns.find(item=>item.id===id):undefined;
-        return <li key={id} data-found={Boolean(pattern)}>
+        const tile=<>
           <span className="sheep-pattern-finds-image">
             {pattern?<img src={pattern.image} alt="" decoding="async"/>:<span aria-hidden="true">?</span>}
           </span>
           <span className="sheep-pattern-finds-name">{pattern?.name??'待发现'}</span>
+        </>;
+        return <li key={id} data-found={Boolean(pattern)}>
+          {pattern&&onOpen
+            ?<button type="button" className="sheep-pattern-finds-open" aria-haspopup="dialog" onClick={()=>onOpen(id)}>{tile}</button>
+            :tile}
         </li>;
       })}
     </ul>
@@ -341,7 +348,8 @@ export function SheepQuestion({id,progress,onCorrect}:{id:string;progress:Progre
   const [prompt,first,second,third,correct]=question;
   const solved=progress.answers.includes(id);
   return <section className="sheep-question">
-    <button className="sheep-dialog-action" type="button" aria-haspopup="dialog" onClick={()=>setOpen(true)}>{solved?'✓ 羊羊问答已完成':'羊羊问答'}</button>
+    <button className="sheep-dialog-action" type="button" aria-haspopup="dialog" data-answered={solved}
+      onClick={()=>setOpen(true)}>{solved?'✓ 问答已完成':'羊羊问答'}</button>
     {open&&<ChallengeDialog title="「羊羊问答」" onClose={()=>{setOpen(false);setCelebrating(false);}}>
       <p>Q: {prompt}</p>
       <div className="sheep-question-options">

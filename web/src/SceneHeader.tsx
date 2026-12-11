@@ -38,7 +38,8 @@ export default function SceneHeader({current,hasMarkers=false}: {current: string
   </header>
     {library&&createPortal(
       <dialog ref={libraryDialog} className="scene-library-dialog" aria-label="场景资料"
-        onClose={()=>setLibrary(null)} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
+        onClose={event=>{if(event.target===event.currentTarget)setLibrary(null)}}
+        onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
         <div className="scene-library-content">
           <RoundClose className="scene-library-close" aria-label="关闭场景资料" onClick={()=>libraryDialog.current?.close()} autoFocus/>
           <Portal embedded={{start:library,scene:current}}/>

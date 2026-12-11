@@ -1,14 +1,13 @@
 import {prefetchSceneSheep} from './sceneSheepImages';
 import SiteBrand from './SiteBrand';
-import {ChallengeStatus,PatternHunt,patternHuntProgress,useSheepChallenges} from './SheepChallenges';
-import MagnifierProgressBadge from './MagnifierProgressBadge';
+import {ChallengeStatus,patternHuntProgress,useSheepChallenges} from './SheepChallenges';
 import RoundClose from './RoundClose';
 import Intro from './Intro';
 import HomeBackdrop from './HomeBackdrop';
 import {lazy,Suspense,useEffect,useRef,useState,type ReactNode} from 'react';
 import catalog from './catalog.json';
-import {archiveBody,RelicArchiveText} from './RelicArchiveText';
-import DiscoverCarousel, {loadDiscoverImages,photoPreview} from './DiscoverCarousel';
+import RelicArchive,{relicArchiveTheme} from './RelicArchive';
+import DiscoverCarousel, {loadDiscoverImages} from './DiscoverCarousel';
 import './portal.css';
 import './sheep-world-map.css';
 import {migratePatternProgress} from './patternStickers';
@@ -99,9 +98,14 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
     recordDiscovery(relic.id);
   }
 
-  const library=(relic?:string)=><PatternLibrary relic={relic}
-    initialPattern={relic?undefined:patternJump}
-    onOpenPattern={id=>{setSelected(null);setPatternJump(id);switchTab(4)}}
+  function openPattern(id:string){
+    archive.current?.close();
+    setPatternJump(id);
+    switchTab(4);
+  }
+
+  const library=<PatternLibrary initialPattern={patternJump}
+    onOpenPattern={openPattern}
     foundDetails={progress.details}
     onCardClose={()=>setPatternJump(undefined)}
     learned={learned}
@@ -149,7 +153,7 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
           <p>{descriptions[tab]}</p>
         </div>}
         <PortalModule key={tab} preload={tab===0&&!embedded?loadDiscoverImages:undefined}>
-          {tab===4&&library()}
+          {tab===4&&library}
           {tab===0&&<>
             <div className="portal-filters">
               {groups.map(category=><button className={group===category?'active':''} key={category}
@@ -185,28 +189,24 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
         <form method="dialog"><button type="submit" autoFocus>关闭</button></form>
       </dialog>
     </footer>}
-    {selected&&<dialog ref={archive} className="portal-relic-dialog" aria-label={selected.name}
-      onClose={()=>setSelected(null)} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
-      <div className="portal-modal" onClick={event=>{if(event.target===event.currentTarget)archive.current?.close()}}>
-        <article>
-          <RoundClose className="portal-close" aria-label="关闭档案" onClick={()=>archive.current?.close()} autoFocus/>
-          <div className="portal-relic-media">
-            <div className="magnifier-progress-image">
-              <img src={photoPreview(selected.id)} alt={selected.name} fetchPriority="high"/>
-              <MagnifierProgressBadge progress={patternHuntProgress(selected.id,progress.details)}/>
-            </div>
-            <PatternHunt key={selected.id} relic={selected} details={progress.details} onFind={id=>record('details',id)}/>
-          </div>
-          <div>
-            <h2>{selected.name}</h2>
-            <p className="portal-record">{selected.text?<RelicArchiveText text={archiveBody(selected.text,selected.name)}/>:'本地图片已归档，正式介绍正在整理。'}</p>
-            {library(selected.id)}
-            {selectedWorld&&selectedWorld[0]!==embedded?.scene&&<a className="portal-cta onward-button" href={`?scene=${selectedWorld[0]}`}
-              onPointerEnter={()=>prefetchSceneSheep(selectedWorld[0])} onPointerDown={()=>prefetchSceneSheep(selectedWorld[0])}
-              onFocus={()=>prefetchSceneSheep(selectedWorld[0])}>前往{selectedWorld[1]} →</a>}
-          </div>
-        </article>
-      </div>
+    {selected&&<dialog ref={archive} className="scene-sheep-dialog" aria-label={`${selected.name}文物档案`}
+      style={relicArchiveTheme(selected.id)}
+      onClose={event=>{
+        if(event.target!==event.currentTarget)return;
+        event.stopPropagation();
+        setSelected(null);
+      }}
+      onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
+      <article className="sheep-dialog-card sheep-dialog-card-archive">
+        <h2 className="sheep-dialog-name">{selected.name}</h2>
+        <RoundClose aria-label="关闭文物档案" onClick={()=>archive.current?.close()} autoFocus/>
+        <RelicArchive key={selected.id} relic={selected} details={progress.details}
+          onFind={detail=>record('details',detail)} onOpenPattern={openPattern}>
+          {selectedWorld&&selectedWorld[0]!==embedded?.scene&&<a className="sheep-archive-link" href={`?scene=${selectedWorld[0]}`}
+            onPointerEnter={()=>prefetchSceneSheep(selectedWorld[0])} onPointerDown={()=>prefetchSceneSheep(selectedWorld[0])}
+            onFocus={()=>prefetchSceneSheep(selectedWorld[0])}>前往{selectedWorld[1]} →</a>}
+        </RelicArchive>
+      </article>
     </dialog>}
   </div>;
 }

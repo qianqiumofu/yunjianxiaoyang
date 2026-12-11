@@ -36,3 +36,59 @@
 .discover-photo-extension{filter:blur(18px);transform:scale(1.20)}
 .discover-photo-original{z-index:2;mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%)}
 
+
+.portal.portal-tab-0 .portal-filters {
+  justify-content: center;
+  gap: 6px;
+  margin-block: 4px 10px;
+}
+.portal.portal-tab-0 .portal-filters button {
+  padding: 6px 11px;
+  font-size: clamp(12px, 1.65vw, 14px);
+  line-height: 1.25;
+}
+.portal.portal-tab-0 .portal-filters small {
+  font-size: 11px;
+  line-height: 1.25;
+  color: #62714f;
+  font-variant-numeric: tabular-nums;
+}
+.portal.portal-tab-0 .discover {
+  --card-top: 12px;
+  --card-width: clamp(126px, min(35cqw, calc((100dvh - 248px) * .75)), 260px);
+  --spread: calc(var(--card-width) * .76);
+  padding-top: 0;
+}
+.portal.portal-tab-0 .discover-slot { top: var(--card-top); }
+.portal.portal-tab-0 .discover-stage { height: calc(var(--card-height) + 38px); }
+.portal.portal-tab-0 .discover-arrow {
+  top: calc(var(--card-top) + var(--card-height) / 2);
+  transform: translateY(-50%);
+}
+.portal.portal-tab-0 .discover-controls {
+  grid-template-columns: minmax(62px, 1fr) minmax(0, 1.6fr) minmax(180px, 1fr);
+  gap: 9px 13px;
+}
+.portal.portal-tab-0 .discover-controls p {
+  font-size: clamp(15px, 2.1vw, 19px);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.portal.portal-tab-0 .discover-pagination { gap: 7px; font-size: 13px; }
+.portal.portal-tab-0 .discover-pagination span:first-child { font-size: 19px; }
+.portal.portal-tab-0 .discover-pagination i { width: clamp(14px, 2.2vw, 30px); }
+.portal.portal-tab-0 .discover-actions button { font-size: 13px; padding: 8px 12px; }
+.portal.portal-tab-0 .discover-help {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: #64734f;
+  letter-spacing: 0;
+}
+@media (max-width: 700px) {
+  .portal.portal-tab-0 .discover { --card-width: clamp(122px, min(59cqw, calc((100dvh - 245px) * .75)), 222px); }
+  .portal.portal-tab-0 .discover-controls { grid-template-columns: auto minmax(0, 1fr); }
+  .portal.portal-tab-0 .discover-controls p { text-align: right; }
+  .portal.portal-tab-0 .discover-actions { gap: 5px; }
+  .portal.portal-tab-0 .discover-help { font-size: 11px; }
+}

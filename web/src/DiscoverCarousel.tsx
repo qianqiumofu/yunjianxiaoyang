@@ -55,7 +55,6 @@ export default function DiscoverCarousel({items,initialRelicId,found,patternProg
     else if(Math.abs(dy)>Math.abs(dx)*1.15){if(!revealed)onDiscover(current);else setPhoto(dy<0)}
   };
   return <div className="discover" role="region" aria-label="文物羊羊卡牌轮播" aria-roledescription="轮播" onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();move(1)}if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();if(!revealed)onDiscover(current);else setPhoto(e.key==='ArrowUp')}}}>
-    <div className="discover-topline"><span>纹里寻羊 · {current.group}</span><span>点一下，唤醒一只古小羊</span></div>
     <div className="discover-stage">
       {items.map((r,i)=>{
         let offset=(i-active+items.length)%items.length;if(offset>items.length/2)offset-=items.length;
@@ -94,7 +93,7 @@ export default function DiscoverCarousel({items,initialRelicId,found,patternProg
       <p role="status" aria-live="polite">{revealed?current.name:'尚未揭晓的吉羊'}</p>
       <div className="discover-actions"><button onClick={flip}>{!revealed?'揭晓羊羊':photo?'↓ 返回羊羊':'↑ 查看文物'}</button><button disabled={!revealed} onClick={()=>onDetails(current)}>文物档案 ↗</button></div>
     </div>
-    <p className="discover-help">左右滑动或点击两侧切换 · 点击轮廓揭晓 · 上滑查看文物原图</p>
+    <p className="discover-help">左右滑动切换卡片，点卡片揭晓羊羊或查看原图。</p>
   </div>
 }
 

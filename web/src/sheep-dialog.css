@@ -35,6 +35,7 @@
   border: 1px solid var(--card-line);
   border-radius: inherit;
 }
+.sheep-dialog-card-archive { grid-template-rows: auto minmax(0, 1fr); }
 .sheep-dialog-name { margin: 0 44px 0 0; font: 600 clamp(19px, 3vw, 26px)/1.2 serif; }
 .scene-sheep-dialog .round-close { position: absolute; top: 12px; right: 13px; }
 .sheep-dialog-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--card-line); }
@@ -129,6 +130,11 @@
   font: inherit;
   cursor: pointer;
 }
+.scene-sheep-dialog .sheep-dialog-action[data-answered="true"] {
+  border-color: #bd934d;
+  background: #f5e5b9;
+  color: #59401e;
+}
 
 .sheep-dialog-layout .pattern-hunt-inline {
   display: grid;
@@ -172,6 +178,13 @@
   scrollbar-color: var(--card-line) var(--card-paper);
 }
 .sheep-archive-reading p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheep-archive-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--card-ink);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
 .sheep-archive-reading::-webkit-scrollbar { width: 7px; }
 .sheep-archive-reading::-webkit-scrollbar-track { background: var(--card-paper); }
 .sheep-archive-reading::-webkit-scrollbar-thumb {
@@ -208,6 +221,18 @@
   text-align: center;
 }
 .sheep-pattern-finds-list li[data-found="true"] { border-style: solid; background: var(--card-tint); }
+.sheep-pattern-finds-list .sheep-pattern-finds-open {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.sheep-pattern-finds-open:is(:hover, :focus-visible) .sheep-pattern-finds-name { text-decoration: underline; }
 .sheep-pattern-finds-image {
   display: grid;
   width: 100%;

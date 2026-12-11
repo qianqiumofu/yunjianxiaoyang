@@ -1,12 +1,11 @@
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import catalog from './catalog.json';
 import RoundClose from './RoundClose';
-import {catalogSheepProfiles,type RelicSheepId} from './landscape/catalogSheepProfiles';
+import type {RelicSheepId} from './landscape/catalogSheepProfiles';
 import {sheepArt} from './DiscoverCarousel';
-import {PatternFinds,PatternHunt,patternHuntProgress,SheepQuestion,useSheepChallenges} from './SheepChallenges';
+import {patternHuntProgress,SheepQuestion,useSheepChallenges} from './SheepChallenges';
 import MagnifierProgressBadge,{magnifierProgressLabel} from './MagnifierProgressBadge';
-import {archiveBody,RelicArchiveText} from './RelicArchiveText';
-import './sheep-dialog.css';
+import RelicArchive,{relicArchiveTheme} from './RelicArchive';
 
 const introductions:Record<RelicSheepId,string>={
   r0:'我肩上有三张卷角羊脸。绕我走一圈，猜猜哪张最像在对你打招呼？',
@@ -41,21 +40,6 @@ const introductions:Record<RelicSheepId,string>={
 };
 
 const dialogueEvent='sheep:dialogue';
-const materialCardColors:Record<(typeof catalogSheepProfiles)[RelicSheepId]['finish'],string>={
-  bronze:'#436236',
-  jade:'#3e7050',
-  glaze:'#657538',
-  enamel:'#237076',
-  stone:'#4b6381',
-  clay:'#965033',
-  wood:'#874d32',
-  ivory:'#94692c',
-};
-const relicCardColors:Partial<Record<RelicSheepId,string>>={
-  r3:'#926328', r4:'#915633', r5:'#827837', r6:'#935b50', r7:'#88713c',
-  r8:'#9b6338', r9:'#807536', r14:'#956c22', r15:'#903f35', r16:'#31588e',
-  r19:'#896246',
-};
 const profiles:Record<RelicSheepId,readonly [period:string,appearance:string]>={
   r0:['商','大口宽肩，尊肩排着三只卷角羊首。'],
   r1:['档案未注明','方身四足、双立耳，饰雷纹和乳钉纹。'],
@@ -119,14 +103,13 @@ export default function SheepDialogue(){
   const hunt=patternHuntProgress(id,progress.details);
   const portraitLabel=showPhoto?'返回羊羊画像':'查看文物照片';
   const [period,appearance]=profiles[id];
-  const {body,finish}=catalogSheepProfiles[id];
   function switchTab(next:'id'|'details'){
     setTab(next);
     if(next==='details')setDetailsOpened(true);
   }
   return <dialog ref={dialog} className="scene-sheep-dialog" aria-label={relic.name}
-    style={{'--sheep-color':body,'--sheep-card-tone':relicCardColors[id]??materialCardColors[finish]} as CSSProperties}
-    onClose={()=>setId(null)} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
+    style={relicArchiveTheme(id)}
+    onClose={event=>{if(event.target===event.currentTarget)setId(null)}} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
     <article className="sheep-dialog-card">
       <h2 className="sheep-dialog-name">{relic.name}</h2>
       <RoundClose onClick={()=>dialog.current?.close()} aria-label="关闭羊羊档案"/>
@@ -141,7 +124,7 @@ export default function SheepDialogue(){
         <button ref={idTab} type="button" role="tab" id="sheep-id-tab" aria-controls="sheep-id-panel"
           aria-selected={tab==='id'} tabIndex={tab==='id'?0:-1} onClick={()=>switchTab('id')}>羊羊 ID</button>
         <button ref={detailsTab} type="button" role="tab" id="sheep-details-tab" aria-controls="sheep-details-panel"
-          aria-selected={tab==='details'} tabIndex={tab==='details'?0:-1} onClick={()=>switchTab('details')}>文物详情</button>
+          aria-selected={tab==='details'} tabIndex={tab==='details'?0:-1} onClick={()=>switchTab('details')}>文物档案</button>
       </div>
       <div id="sheep-id-panel" role="tabpanel" aria-labelledby="sheep-id-tab" hidden={tab!=='id'} tabIndex={0}>
       <div className="sheep-dialog-layout">
@@ -172,15 +155,8 @@ export default function SheepDialogue(){
       </div>
       </div>
       <div id="sheep-details-panel" role="tabpanel" aria-labelledby="sheep-details-tab" hidden={tab!=='details'} tabIndex={0}>
-        {detailsOpened&&<div className="sheep-dialog-layout sheep-dialog-archive">
-          <PatternHunt key={id} inline relic={relic} details={progress.details} onFind={detail=>record('details',detail)}/>
-          <div className="sheep-archive-information">
-            <section className="sheep-archive-reading" key={id} aria-label="文物介绍" tabIndex={0}>
-              <p><RelicArchiveText text={archiveBody(relic.text,relic.name)||'文物介绍正在整理。'}/></p>
-            </section>
-            <PatternFinds relicId={id} details={progress.details}/>
-          </div>
-        </div>}
+        {detailsOpened&&<RelicArchive key={id} relic={relic} details={progress.details}
+          onFind={detail=>record('details',detail)}/>}
       </div>
     </article>
   </dialog>;

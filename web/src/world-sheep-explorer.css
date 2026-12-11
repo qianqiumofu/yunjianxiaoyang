@@ -1,10 +1,12 @@
 .world-explorer {
   position: relative;
   display: grid;
-  --roster-width: clamp(215px, 20vw, 278px);
+  --roster-width: clamp(242px, 23vw, 336px);
   grid-template-columns: minmax(0, 1fr) var(--roster-width);
-  min-height: 600px;
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
   height: 100dvh;
+  overflow: clip;
   --roster-paper: #fcf8ed;
   --roster-ink: #554b37;
   --roster-line: #e4dcc8;
@@ -22,13 +24,15 @@
   --roster-line: #d6e5dc;
   --roster-active: #dbece1;
 }
-.world-explorer-scene { min-width: 0; min-height: 0; }
+.world-explorer-scene { min-width: 0; min-height: 0; overflow: clip; }
 .world-explorer-scene > :is(.base-study, .ceramic-study) { height: 100%; min-height: 0; }
 .world-sheep-roster {
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 26px 14px 12px;
+  padding: 26px 16px 12px;
   border-inline-start: 1px solid var(--roster-line);
   background: var(--roster-paper);
   color: var(--roster-ink);
@@ -37,13 +41,24 @@
 .world-sheep-roster h2 { margin: 0; font-size: 19px; }
 .world-sheep-roster-heading span { font-size: 12px; font-variant-numeric: tabular-nums; }
 .world-sheep-roster p { margin: 10px 0 18px; font-size: 12px; line-height: 1.5; }
-.world-sheep-roster ul { min-height: 0; overflow: auto; list-style: none; padding: 0 2px; margin: 0; }
+.world-sheep-roster ul {
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--roster-line) transparent;
+  list-style: none;
+  padding: 0 2px;
+  margin: 0;
+}
 .world-sheep-roster li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px;
+  gap: 6px;
   align-items: center;
-  padding: 4px;
+  padding: 6px;
   margin-bottom: 7px;
   border: 1px solid var(--roster-line);
   border-radius: 12px;
@@ -53,19 +68,45 @@
 .world-sheep-roster button { color: inherit; font: inherit; cursor: pointer; }
 .world-sheep-roster button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .world-sheep-locate {
+  --answer-badge-size: 17px;
+  --answer-badge-gap: 3px;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   min-width: 0;
-  min-height: 45px;
+  min-height: 56px;
   border: 0;
-  padding: 3px;
+  padding: 3px 2px 3px calc(var(--answer-badge-size) + var(--answer-badge-gap));
   background: transparent;
   text-align: start;
 }
 .world-sheep-avatar { flex: none; }
-.world-sheep-avatar img { display: block; width: 42px; height: 42px; object-fit: contain; }
-.world-sheep-locate > span:last-child { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.world-sheep-avatar img { display: block; width: 50px; height: 50px; object-fit: contain; }
+.world-sheep-answer-badge {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: -3px;
+  inset-inline-end: calc(100% + var(--answer-badge-gap));
+  width: var(--answer-badge-size);
+  height: var(--answer-badge-size);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1px solid #916627;
+  border-radius: 50%;
+  background: #f1d285;
+  color: #553a17;
+  box-shadow: 0 1px 3px #58411d38;
+}
+.world-sheep-answer-badge svg { width: 12px; height: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .world-sheep-answer-badge[data-new="true"] { animation: world-sheep-answer-earned .32s ease-out both; }
+}
+@keyframes world-sheep-answer-earned {
+  from { opacity: 0; transform: scale(.74); }
+  to { opacity: 1; transform: scale(1); }
+}
+.world-sheep-locate > span:last-child { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .world-sheep-roster .world-sheep-view {
   font-size: 11px;
   min-height: 32px;
@@ -80,11 +121,15 @@
   .world-sheep-roster { padding: 8px 12px; border-inline-start: 0; border-top: 1px solid var(--roster-line); }
   .world-sheep-roster h2 { font-size: 15px; }
   .world-sheep-roster p { margin: 3px 0 6px; }
-  .world-sheep-roster ul { display: flex; gap: 7px; }
-  .world-sheep-roster li { flex: 0 0 180px; margin-bottom: 0; }
+  .world-sheep-roster ul { display: flex; gap: 7px; overflow-x: auto; overflow-y: hidden; }
+  .world-sheep-roster li { flex: 0 0 212px; margin-bottom: 0; }
 }
 
-.world-explorer[data-roster-open="false"] { --roster-width: 0px; }
+.world-explorer[data-roster-open="false"] {
+  --roster-width: 0px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
 .world-sheep-roster[hidden] { display: none; }
 .world-sheep-toggle {
   position: absolute;
