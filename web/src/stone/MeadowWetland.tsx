@@ -1,11 +1,13 @@
 import {wetlandIslands as islands} from './meadowWetlandLayout';
-import {useEffect,useMemo,useRef} from 'react';
+import {useEffect,useMemo,useRef,type RefObject} from 'react';
 import {useFrame} from '@react-three/fiber';
 import * as T from 'three';
 import Grass,{type GrassBlade} from '../landscape/Grass';
 import type {Point2} from '../landscape/config';
 import {random} from '../landscape/layout';
 import {wetlandBank,wetlandRippleDirection,wetlandWater} from './meadowWetlandLayout';
+import type {WaterImpact} from './MeadowStoneThrow';
+import {wetlandWaterHeight} from './stoneLanding';
 
 function surface(outline:Point2[]){
   const shape=new T.Shape(outline.map(([x,z])=>new T.Vector2(x,-z)));
@@ -84,6 +86,8 @@ const waterFragment=`
   varying vec2 point;
   uniform float time;
   uniform vec2 rippleDirection;
+  uniform vec2 impactPoint;
+  uniform float impactAge;
   void main(){
     vec2 ripplePoint=vec2(dot(point,vec2(-rippleDirection.y,rippleDirection.x)),-dot(point,rippleDirection));
     float wave=sin(ripplePoint.y*26.6+sin(ripplePoint.x*7.0)+time*2.1);
@@ -94,14 +98,25 @@ const waterFragment=`
     vec3 water=mix(vec3(.26,.51,.48),vec3(.46,.68,.61),wave*.13+.38);
     water=mix(water,vec3(.91,.65,.36),reflection*(.24+glint*.36));
     water+=glint*vec3(.17,.15,.10);
+    float distanceToImpact=distance(point,impactPoint);
+    float ripples=0.0;
+    for(int i=0;i<3;i++){
+      float age=impactAge-float(i)*.155;
+      float front=abs(distanceToImpact-(.065+age*.86));
+      ripples+=(1.0-smoothstep(.013,.056,front))*step(0.0,age)*max(0.0,1.0-age/1.35);
+    }
+    water=mix(water,vec3(.81,.96,.85),min(.7,ripples*.64));
     gl_FragColor=vec4(water,1.0);
     #include <colorspace_fragment>
   }
 `;
 
-export default function MeadowWetland({motion}:{motion:boolean}){
+export default function MeadowWetland({motion,waterImpact}:{motion:boolean;waterImpact:RefObject<WaterImpact|null>}){
   const material=useRef<T.ShaderMaterial>(null);
-  const uniforms=useMemo(()=>({time:{value:0},rippleDirection:{value:new T.Vector2(...wetlandRippleDirection)}}),[]);
+  const uniforms=useMemo(()=>({
+    time:{value:0},rippleDirection:{value:new T.Vector2(...wetlandRippleDirection)},
+    impactPoint:{value:new T.Vector2()},impactAge:{value:5},
+  }),[]);
   const bank=useMemo(bankSurface,[]);
   const water=useMemo(()=>surface(wetlandWater),[]);
   const islandBumpMap=useMemo(islandBump,[]);
@@ -151,14 +166,19 @@ export default function MeadowWetland({motion}:{motion:boolean}){
   useEffect(()=>()=>{bank.dispose();water.dispose()},[bank,water]);
   useEffect(()=>()=>{islandBumpMap.dispose();islandShapes.forEach(shape=>shape.dispose())},[islandBumpMap,islandShapes]);
   useFrame((_,dt)=>{
-    if(motion&&material.current)material.current.uniforms.time.value+=Math.min(dt,.06);
+    if(motion&&material.current)uniforms.time.value+=Math.min(dt,.06);
+    const impact=waterImpact.current;
+    if(impact){
+      uniforms.impactPoint.value.set(...impact.point);
+      uniforms.impactAge.value=performance.now()/1000-impact.time;
+    }
   });
 
   return <group name="MeadowWetland">
     <mesh geometry={bank} position-y={.025} receiveShadow>
       <meshStandardMaterial vertexColors transparent depthWrite={false} side={T.DoubleSide} roughness={.97}/>
     </mesh>
-    <mesh geometry={water} position-y={.034}>
+    <mesh geometry={water} position-y={wetlandWaterHeight}>
       <shaderMaterial ref={material} uniforms={uniforms}
         vertexShader="varying vec2 point;void main(){point=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
         fragmentShader={waterFragment}/>
@@ -166,7 +186,7 @@ export default function MeadowWetland({motion}:{motion:boolean}){
     <mesh geometry={water} position-y={.036} receiveShadow>
       <shadowMaterial transparent opacity={.2} depthWrite={false}/>
     </mesh>
-    {islands.map(({x,z,rx,rz},index)=><mesh key={x} geometry={islandShapes[index]} position={[x,.034,z]} scale={[rx,.10,rz]} castShadow receiveShadow>
+    {islands.map(({x,z,rx,rz},index)=><mesh key={x} geometry={islandShapes[index]} position={[x,wetlandWaterHeight,z]} scale={[rx,.10,rz]} castShadow receiveShadow>
       <meshStandardMaterial vertexColors bumpMap={islandBumpMap} bumpScale={.075} roughness={1}/>
     </mesh>)}
     <Grass blades={reeds}/>

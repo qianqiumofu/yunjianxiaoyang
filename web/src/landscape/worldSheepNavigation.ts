@@ -1,6 +1,6 @@
 import {roamingNavigation} from './roamingNavigation.ts';
 import {boundaryDistance,insideOutline} from './footprint.ts';
-import {wetlandBank} from '../stone/meadowWetlandLayout.ts';
+import {meadowRubbleClearance,meadowRubblePosition,wetlandBank} from '../stone/meadowWetlandLayout.ts';
 import {borderStones,jadeGrassClumps,jadeMarkers,jadeRocks,jadeShrubs,jadeTrees} from '../jade/jadeLayout.ts';
 
 const bronzePlatforms=[
@@ -15,6 +15,7 @@ export const bronzeSheepNavigation=roamingNavigation((x,z)=>
 const stoneObstacles=[
   [2.6,-2.6,1.82], [3.6,-1.9,1.02], [-3.1,2.6,1.25], [3.6,2.8,.94],
   [2.8,-3.8,.59],[-3.7,-3.3,.44],[4.2,-3.5,.40],
+  [meadowRubblePosition[0],meadowRubblePosition[2],meadowRubbleClearance],
 ];
 export const stoneSheepNavigation=roamingNavigation((x,z)=>
   Math.abs(x)<4.88&&Math.abs(z)<4.88&&!insideOutline([x,z],wetlandBank)&&

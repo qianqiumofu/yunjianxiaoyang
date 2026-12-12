@@ -23,6 +23,7 @@ export type SheepStop={current:RelicSheepId|null};
 export type SheepReaction={
   target:Point2;
   until:number;
+  radius?:number;
   story?:SheepStoryCue;
 };
 
@@ -163,7 +164,8 @@ export default function WalkingSheep(props:NavigationProps&{
       drag.current?.finish();
       s.target=null;
       s.wait=.45;
-    }else if(reaction&&performance.now()<reaction.until){
+    }else if(reaction&&performance.now()<reaction.until
+      &&(reaction.radius===undefined||Math.hypot(reaction.target[0]-s.x,reaction.target[1]-s.z)<=reaction.radius)){
       const [x,z]=reaction.target;
       const heading=Math.atan2(x-s.x,z-s.z);
       const difference=heading-s.yaw;

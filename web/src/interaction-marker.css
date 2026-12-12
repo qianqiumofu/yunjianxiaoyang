@@ -21,3 +21,18 @@
   inset: 1.5px;
   background: var(--marker-gold);
 }
+
+.interaction-marker-anchor .interaction-marker-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: transparent;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.interaction-marker-button:focus-visible { outline: 2px solid #c29143; }

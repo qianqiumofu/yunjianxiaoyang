@@ -1,6 +1,9 @@
 import {CatmullRomCurve3,Vector3} from 'three';
 import type {Point2} from '../landscape/config';
 
+export const meadowRubblePosition:[number,number,number]=[-3.18,.12,-2.72];
+export const meadowRubbleClearance=1.25;
+
 export const wetlandRippleDirection:Point2=[1,0];
 
 const shoreline=[
