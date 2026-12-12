@@ -2,15 +2,15 @@
 .sheep-story-question {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--story-question-size, 30px);
+  height: var(--story-question-size, 30px);
   padding: 0;
   border: 1px solid #a97839;
   border-radius: 50%;
   background: #fff0bd;
   color: #594622;
   box-shadow: 0 3px 9px #3048454d;
-  font: 700 25px/1 system-ui, sans-serif;
+  font: 700 calc(var(--story-question-size, 30px) * .68)/1 system-ui, sans-serif;
   cursor: pointer;
   pointer-events: auto;
 }

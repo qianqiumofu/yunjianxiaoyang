@@ -9,19 +9,12 @@ import {Chimes,Ding,Gu} from './BronzeRelics';
 import BronzeWeather from './BronzeWeather';
 import BronzeGround from './BronzeGround';
 import catalog from '../catalog.json';
-import {sheepArt} from '../DiscoverCarousel';
-import RoundClose from '../RoundClose';
-import './bronze-story.css';
+import SheepStoryCard from '../SheepStoryCard';
 
 const chimePosition:[number,number,number]=[2.5,.04,-2.55];
 const chimeCooldown=3000;
-const stories={
-  r0:'钟声一响，我就想起了制作我的工匠。你看我肩上的三只卷角羊首：工匠先铸好尊身，留出孔道，再把羊首铸到肩上。三只羊首看起来像是从我的肩上长出来的一样。',
-  r1:'我把一小段话藏在鼎的内壁。上面刻着「作父丁。羊。」父丁是这件鼎祭祀的祖先，而「羊」是族名。你看，我把两件事都记在了肚子里。',
-  r2:'听见钟声，我就想把背上的灯点起来。我的羊背是一只可以打开的灯盘，肚子里能盛油脂。古人把灯炷放进灯盘，点亮以后，我这只铜羊就能陪他们度过长夜。',
-};
-type StoryId=keyof typeof stories;
-const storyIds=Object.keys(stories) as StoryId[];
+const storyIds=['r0','r1','r2'] as const;
+type StoryId=(typeof storyIds)[number];
 const bronzeRelics=catalog.filter(relic=>storyIds.includes(relic.id as StoryId));
 
 const snowDrifts=[
@@ -111,14 +104,8 @@ export default function BronzeStudy(){
     until:cue.until,
     story:cue.pending&&candidate?{id:cue.id,name:candidate.name,open:tellStory}:undefined,
   };
-  const overlay=speaker&&portrait&&<aside className="bronze-story-card" aria-label={`${portrait.name}的故事`}>
-    <div className="bronze-story-portrait"><img src={sheepArt(speaker)} alt="" draggable={false}/></div>
-    <div className="bronze-story-copy" role="status">
-      <h2>{portrait.name}</h2>
-      <p>{stories[speaker]}</p>
-    </div>
-    <RoundClose aria-label="关闭羊羊故事" onClick={()=>setSpeaker(null)}/>
-  </aside>;
+  const overlay=speaker&&portrait&&<SheepStoryCard id={speaker} name={portrait.name}
+    onClose={()=>setSpeaker(null)}/>;
   return <SceneStudy closeups={closeups} season="bronze" title="吉金古墟" eyebrow="THE BRONZE SANCTUARY / 01"
     description={'雪压鼎耳，钟声越过千年。\n在一方青绿里，等一场慢雪。'} details="三足鼎 / 编钟 / 铜觚 / 雪阶" overlay={overlay}>
     {motion=><World motion={motion} reaction={reaction} onStrike={ringChime}/>}

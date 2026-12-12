@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import Portal,{type SceneLibraryTab} from './Portal';
 import RoundClose from './RoundClose';
@@ -8,7 +8,7 @@ import SiteBrand,{HomeLink} from './SiteBrand';
 import {pickUnfinishedWorld,sheepDiscoveryTotal,sheepGuideTitle,unfinishedSheepRelics,useDiscoveries} from './worldProgress';
 import './scene-header.css';
 
-const SheepWorldMap=lazy(()=>import('./SheepWorldMap'));
+import WorldMapEntry from './WorldMapEntry';
 
 export default function SceneHeader({current}:{current:string}){
   const [library,setLibrary]=useState<SceneLibraryTab|null>(null);
@@ -98,9 +98,7 @@ export default function SceneHeader({current}:{current:string}){
           <h2 id="world-map-title">世界地图</h2>
           <RoundClose className="world-map-close" aria-label="关闭世界地图"
             onClick={()=>mapDialog.current?.close()} autoFocus/>
-          <Suspense fallback={<p className="world-map-loading" role="status">正在加载地图…</p>}>
-            <SheepWorldMap current={current} onReturn={()=>mapDialog.current?.close()}/>
-          </Suspense>
+          <WorldMapEntry current={current} onReturn={()=>mapDialog.current?.close()}/>
         </div>
       </dialog>,document.body)}
     <SheepDialogue/>

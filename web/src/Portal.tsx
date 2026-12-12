@@ -3,6 +3,7 @@ import SiteBrand,{HomeLink} from './SiteBrand';
 import {patternHuntProgress,useSheepChallenges} from './SheepChallenges';
 import RoundClose from './RoundClose';
 import Intro from './Intro';
+import WorldMapEntry from './WorldMapEntry';
 import HomeBackdrop from './HomeBackdrop';
 import {lazy,Suspense,useEffect,useRef,useState,type ReactNode} from 'react';
 import catalog from './catalog.json';
@@ -15,8 +16,6 @@ import {discoveryCount,sheepGuideTitle,useDiscoveries,worlds} from './worldProgr
 
 const groups=worlds.map(([, ,group])=>group);
 
-const loadWorldMap=()=>import('./SheepWorldMap');
-const SheepWorldMap=lazy(loadWorldMap);
 const Workshop=lazy(()=>import('./Workshop'));
 
 function PortalModule({children,preload}:{children:ReactNode;preload?:()=>Promise<unknown>}){
@@ -144,7 +143,7 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
           <div><small>0{tab===4?3:tab+1} / {['DISCOVER','WANDER','CREATE','COLLECT','PATTERNS'][tab]}</small><h2>{titles[tab]}</h2></div>
           <p>{descriptions[tab]}</p>
         </div>}
-        <PortalModule key={tab} preload={tab===0&&!embedded?loadDiscoverImages:undefined}>
+        {tab===1?<div className="portal-module"><WorldMapEntry fullscreen/></div>:<PortalModule key={tab} preload={tab===0&&!embedded?loadDiscoverImages:undefined}>
           {tab===4&&library}
           {tab===0&&<>
             <div className="portal-filters">
@@ -162,13 +161,10 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
               patternProgress={id=>patternHuntProgress(id,progress.details)} onDiscover={discover}
               onDetails={relic=>{discover(relic);setSelected(relic)}}/>
           </>}
-          {tab===1&&<Suspense fallback={<p className="world-map-loading" role="status">正在加载地图…</p>}>
-            <SheepWorldMap fullscreen/>
-          </Suspense>}
           {tab===2&&<Suspense>
             <Workshop unlocked={learned} onSave={work=>setWorks(value=>[work,...value])} onQuiz={()=>switchTab(4)}/>
           </Suspense>}
-        </PortalModule>
+        </PortalModule>}
       </section>}
     </main>
     {!embedded&&tab!==2&&<footer className="portal-footer">

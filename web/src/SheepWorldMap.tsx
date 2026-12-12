@@ -5,7 +5,6 @@ import {CatmullRomCurve3, Group, Shape, Vector3} from 'three';
 import {useDiscoveries,worlds} from './worldProgress';
 import catalog from './catalog.json';
 import {patternHuntProgress,useSheepChallenges} from './SheepChallenges';
-import './sheep-world-map.css';
 import {prefetchSceneSheep} from './sceneSheepImages';
 import WorldFirstFrame from './WorldFirstFrame';
 import RoundClose from './RoundClose';
@@ -385,7 +384,7 @@ export default function SheepWorldMap({current,onReturn,fullscreen=false}:{
     ].map(points=>new CatmullRomCurve3(points));
   },[]);
   return <section className={`world-map-explorer${fullscreen?' world-map-explorer-fullscreen':''}`} aria-label="羊羊世界地图">
-    <div className={`sheep-world-map ${firstFrame?'sheep-world-map-ready':''}`}>
+    <div className="sheep-world-map">
       <Canvas className="sheep-map-stage" style={{visibility:firstFrame||reducedMotion?'visible':'hidden'}}
         orthographic camera={{position:fullscreen?fullMapCameraPosition:[0,11+mapCameraOffsetY,13],near:.1,far:60}}
         dpr={[1,1.5]} frameloop={reducedMotion?'demand':'always'} shadows

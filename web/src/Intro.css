@@ -103,3 +103,21 @@
   .is-active .refined-1 .fine-card-back,
   .is-active .refined-1 .fine-card-front { animation: none; }
 }
+.map-opening .intro-caption { animation: none; width: 88%; }
+.map-opening .intro-caption > p { width: auto; margin-inline: 0; line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-opening .intro-scene { animation: map-page-appear .28s ease-out both; }
+  .map-opening .is-started :is(.fine-cloud-left,.fine-cloud-right,.fine-cloud-front),
+  .map-opening .is-active .refined-1 .fine-card,
+  .map-opening .is-active .refined-1 .fine-card-back,
+  .map-opening .is-active .refined-1 .fine-card-front,
+  .map-opening .is-active .refined-water-reveal {
+    animation-duration: var(--scene-duration);
+  }
+}
+@keyframes map-page-appear { from { opacity: 0; } to { opacity: 1; } }
+
+.map-loading-content { display: contents; }
+.map-load-error { margin: auto; padding: 30px; text-align: center; }
+.map-load-error nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.map-load-error a { color: inherit; }

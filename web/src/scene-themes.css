@@ -22,27 +22,6 @@
 .season-ceramic .creek-reference-backdrop{background:#466b6540}
 /* All five landscapes share a clear lower edge without an operation bar. */
 .base-study .study-controls,.ceramic-study .creek-bottom{display:none}
-.world-loading {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  margin: 0;
-  place-items: center;
-  background: #f8f5ed;
-  color: #657453;
-  transition: opacity .65s ease-out;
-}
-.world-loading.is-ready {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .65s ease-out, visibility 0s linear .65s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .world-loading,.world-loading.is-ready { transition: none; }
-}
-
 .creek-inspector summary {
   padding-inline-start: 16px;
 }

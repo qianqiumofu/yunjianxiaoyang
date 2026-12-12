@@ -5,6 +5,8 @@ import {worlds} from './worldProgress';
 import Portal from './Portal';
 import WorldSheepExplorer from './WorldSheepExplorer';
 import RelicOpening from './RelicOpening';
+import MapLoading,{useMapLoading} from './MapLoading';
+import MapLoadBoundary from './MapLoadBoundary';
 import {lazy,useState,useCallback,Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
@@ -39,6 +41,7 @@ const World=lazy(async()=>{
 
 function WorldEntry(){
   const [ready,setReady]=useState(false);
+  const {loading,scene,duration,offset}=useMapLoading(ready);
   const [opening,setOpening]=useState(relicOpeningRequested);
   const [showWorld,setShowWorld]=useState(!relicOpeningRequested);
   const onReady=useCallback(()=>setReady(true),[]);
@@ -48,10 +51,10 @@ function WorldEntry(){
     setOpening(false);
   },[]);
   return <WorldFirstFrameContext.Provider value={onReady}>
-    <p className={ready?'world-loading is-ready':'world-loading'} role={ready?undefined:'status'} aria-hidden={ready}>
-      {!ready&&<>「{worldName}」加载中...</>}
-    </p>
-    {showWorld&&<WorldSheepExplorer scene={world}><Suspense fallback={null}><World/></Suspense></WorldSheepExplorer>}
+    {showWorld&&<div className="map-loading-content" inert={loading||opening} aria-busy={loading}>
+      <WorldSheepExplorer scene={world}><Suspense fallback={null}><World/></Suspense></WorldSheepExplorer>
+    </div>}
+    {!opening&&loading&&<MapLoading scene={scene} duration={duration} offset={offset} label={worldName??'场景'}/>}
     {opening&&<RelicOpening worldReady={ready} onCloudCover={enterWorld} onDone={finishOpening}/>}
   </WorldFirstFrameContext.Provider>;
 }
@@ -59,7 +62,10 @@ function WorldEntry(){
 createRoot(document.getElementById('root')!).render(endingPreview?<EndingLetter preview/>:<>
   <EndingLetter/>
   {portalRequested?<Portal/>:scene==='clay-reference'?<Suspense><ClayReference/></Suspense>:scene==='legacy'?<Suspense><LegacyScene/></Suspense>:
-    <WorldEntry/>}
+    <MapLoadBoundary fallback={<div className="map-load-error">
+      <p role="alert">场景加载失败，请返回地图后重试。</p>
+      <a href="?tab=worlds">返回世界地图</a>
+    </div>}><WorldEntry/></MapLoadBoundary>}
 </>);
 
 

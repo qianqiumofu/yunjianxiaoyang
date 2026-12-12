@@ -38,6 +38,7 @@ export default function WalkingSheep(props:NavigationProps&{
     :navigationOverride,[landscape,config.scale,navigationOverride]),shadow=useMemo(plantShadow,[]),{invalidate}=useThree();
   const profile=config.relicId?catalogSheepProfiles[config.relicId]:null;
   const story=reaction?.story?.id===config.relicId?reaction?.story:undefined;
+  const storyButton=useRef<HTMLButtonElement>(null);
   const moves=motion&&!(profile&&('resting' in profile||'stationary' in profile));
   const state=useRef({x:config.position[0],z:config.position[1],target:null as Point2|null,wait:.5+random(config.seed)*1.8,phase:0,sequence:config.seed,yaw:config.relicId?random(config.seed+11)*Math.PI*2:0});
   const {get}=useThree();
@@ -139,7 +140,13 @@ export default function WalkingSheep(props:NavigationProps&{
   useEffect(()=>()=>{actors.delete(config.id)},[actors,config.id]);
   useEffect(()=>{if(!moves||!driveFrames)return;const timer=window.setInterval(invalidate,1000/24);return()=>clearInterval(timer);},[moves,driveFrames,invalidate]);
   useEffect(()=>()=>{shadow.dispose();},[shadow]);
-  useFrame(({gl,events},delta)=>{
+  useFrame(({camera,gl,events},delta)=>{
+    const marker=storyButton.current;
+    if(marker&&camera instanceof T.OrthographicCamera){
+      const pixels=Math.round(T.MathUtils.clamp(30*Math.sqrt(camera.zoom/60*config.scale/.65),24,46));
+      const size=`${pixels}px`;
+      if(marker.style.getPropertyValue('--story-question-size')!==size)marker.style.setProperty('--story-question-size',size);
+    }
     const r=root.current,b=body.current;if(!r||!b)return;const s=state.current,dt=Math.min(delta,.05);
     let distanceWalked=0;
     if(reaction&&performance.now()<reaction.until){
@@ -190,7 +197,7 @@ export default function WalkingSheep(props:NavigationProps&{
   return <group ref={root} name={`Sheep_${config.id}`} userData={{relicId:config.relicId}} position={[config.position[0],navigation.height(...config.position),config.position[1]]}>
     {story&&<Html center position={[0,config.scale*((profile?.headHeight??1)+.34),0]}
       wrapperClass="sheep-story-marker" zIndexRange={[6,4]}>
-      <button type="button" className="sheep-story-question" title={`听${story.name}讲故事`}
+      <button ref={storyButton} type="button" className="sheep-story-question" title={`听${story.name}讲故事`}
         aria-label={`听${story.name}讲故事`} onPointerDown={event=>event.stopPropagation()}
         onClick={event=>{event.stopPropagation();openInteraction()}}>?</button>
     </Html>}
