@@ -92,8 +92,14 @@ function referenceCanvas(){
   return typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas');
 }
 
+function referenceContext(canvas:ReturnType<typeof referenceCanvas>,settings?:CanvasRenderingContext2DSettings){
+  const context=canvas.getContext('2d',settings) as CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D|null;
+  if(!context)throw new Error('Could not open the sheep reference canvas');
+  return context;
+}
+
 function alphaBounds(canvas:ReturnType<typeof referenceCanvas>){
-  const ctx=canvas.getContext('2d',{willReadFrequently:true})!;
+  const ctx=referenceContext(canvas,{willReadFrequently:true});
   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
   let x0=canvas.width,y0=canvas.height,x1=0,y1=0;
   for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++){
@@ -112,7 +118,7 @@ function cropReference(id:RelicSheepId,image:HTMLImageElement|ImageBitmap){
   const scale=Math.min(1,640/Math.max(width,height));
   canvas.width=Math.round(width*scale);
   canvas.height=Math.round(height*scale);
-  canvas.getContext('2d',{willReadFrequently:true})!.drawImage(image,0,0,canvas.width,canvas.height);
+  referenceContext(canvas,{willReadFrequently:true}).drawImage(image,0,0,canvas.width,canvas.height);
   const crop=alphaBounds(canvas);
   const head=turnedHeads[id];
   if(!head)return crop;
@@ -122,7 +128,7 @@ function cropReference(id:RelicSheepId,image:HTMLImageElement|ImageBitmap){
   const corrected=referenceCanvas();
   corrected.width=crop.width+padding*2;
   corrected.height=crop.height;
-  const context=corrected.getContext('2d',{willReadFrequently:true})!;
+  const context=referenceContext(corrected,{willReadFrequently:true});
   context.drawImage(canvas,crop.x,crop.y,crop.width,crop.height,padding,0,crop.width,crop.height);
   const pixels=context.getImageData(0,0,corrected.width,corrected.height);
   const source=pixels.data.slice();
@@ -147,10 +153,10 @@ function cropReference(id:RelicSheepId,image:HTMLImageElement|ImageBitmap){
 }
 
 function endColors(crop:ReturnType<typeof alphaBounds>,flip:boolean,baseColor:string){
-  const source=crop.canvas.getContext('2d')!.getImageData(crop.x,crop.y,crop.width,crop.height).data;
+  const source=referenceContext(crop.canvas).getImageData(crop.x,crop.y,crop.width,crop.height).data;
   const atlas=referenceCanvas();
   atlas.width=2;atlas.height=crop.height;
-  const context=atlas.getContext('2d')!;
+  const context=referenceContext(atlas);
   context.fillStyle=baseColor;
   context.fillRect(0,0,atlas.width,atlas.height);
   const output=context.getImageData(0,0,atlas.width,atlas.height);
@@ -198,7 +204,7 @@ function maskReference(crop:ReturnType<typeof cropReference>,columns:number,rows
   const staging=referenceCanvas();
   const width=columns+4,height=rows+4;
   staging.width=width;staging.height=height;
-  const ctx=staging.getContext('2d',{willReadFrequently:true})!;
+  const ctx=referenceContext(staging,{willReadFrequently:true});
   if(flip){ctx.translate(width,0);ctx.scale(-1,1)}
   ctx.drawImage(crop.canvas,crop.x,crop.y,crop.width,crop.height,2,2,columns,rows);
   const data=ctx.getImageData(0,0,width,height).data;
@@ -985,14 +991,14 @@ export function buildSheepReference(id:RelicSheepId,image:HTMLImageElement|Image
   }
   const canvas=referenceCanvas();
   canvas.width=crop.width;canvas.height=crop.height;
-  const ctx=canvas.getContext('2d')!;
+  const ctx=referenceContext(canvas);
   ctx.fillStyle=profile.body;
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(crop.canvas,crop.x,crop.y,crop.width,crop.height,0,0,canvas.width,canvas.height);
   if(id==='r2'){
     const bronze=ctx.getImageData(0,0,canvas.width,canvas.height);
     const source=bronze.data.slice();
-    const alpha=crop.canvas.getContext('2d')!.getImageData(crop.x,crop.y,crop.width,crop.height).data;
+    const alpha=referenceContext(crop.canvas).getImageData(crop.x,crop.y,crop.width,crop.height).data;
     const luminance=(i:number)=>.2126*source[i]+.7152*source[i+1]+.0722*source[i+2];
     const radius=Math.max(2,Math.round(canvas.width*.009));
     const row=canvas.width*4;
@@ -1025,7 +1031,7 @@ export function buildSheepReference(id:RelicSheepId,image:HTMLImageElement|Image
   if(id==='r11'||id==='r9'){
     // The reconstructed throat extends beyond the card silhouette. Carry the
     // neighboring jade texture into that area to avoid a solid-color patch.
-    const source=crop.canvas.getContext('2d')!.getImageData(crop.x,crop.y,crop.width,crop.height).data;
+    const source=referenceContext(crop.canvas).getImageData(crop.x,crop.y,crop.width,crop.height).data;
     const texturePixels=ctx.getImageData(0,0,canvas.width,canvas.height);
     const nextOpaque=new Int32Array(canvas.width);
     for(let y=0;y<canvas.height;y++){

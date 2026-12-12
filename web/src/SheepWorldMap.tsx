@@ -1,7 +1,7 @@
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {OrbitControls} from '@react-three/drei';
 import {useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject} from 'react';
-import {CatmullRomCurve3, Group, Shape, Vector3} from 'three';
+import {CatmullRomCurve3, Group, MathUtils, Shape, Vector3} from 'three';
 import {useDiscoveries,worlds} from './worldProgress';
 import catalog from './catalog.json';
 import {patternHuntProgress,useSheepChallenges} from './SheepChallenges';
@@ -9,6 +9,7 @@ import {prefetchSceneSheep} from './sceneSheepImages';
 import WorldFirstFrame from './WorldFirstFrame';
 import RoundClose from './RoundClose';
 import {WorldFirstFrameContext} from './worldFirstFrameContext';
+import {mapArrivalDuration,type MapArrival} from './mapArrival';
 
 type Point = [number,number,number];
 
@@ -292,17 +293,59 @@ const fullMapCameraPosition:Point=[
   fullMapTarget[2]+Math.cos(fullMapHeading)*13,
 ];
 
-function MapCamera({large}:{large:boolean}) {
-  const width=useThree(state=>state.size.width);
-  const height=useThree(state=>state.size.height);
-  const camera=useThree(state=>state.camera);
+const arrivalTarget=new Vector3(.09,.42,-.1);
+const arrivalPosition=new Vector3(-2.2,5.95,14.55);
+const settledTarget=new Vector3(...fullMapTarget);
+const settledPosition=new Vector3(...fullMapCameraPosition);
+
+function MapCamera({large,arrival}:{large:boolean;arrival?:MapArrival}) {
+  const {camera,controls,invalidate,size:{width,height}}=useThree();
+  const orbit=controls as {target:Vector3;update:()=>void}|null;
   const fitZoom=Math.min(width/19.4,height/12.8);
   const initialZoom=large?Math.min(width/13.8,height/8.1):fitZoom*1.24;
+  const startTime=useRef<number|null>(null);
+  const visitedArrival=useRef(false);
+  const target=useMemo(()=>new Vector3(),[]);
+
   useLayoutEffect(()=>{
-    camera.zoom=initialZoom;
+    if(arrival==='waiting'){
+      visitedArrival.current=true;
+      startTime.current=null;
+      camera.position.copy(arrivalPosition);
+      camera.lookAt(arrivalTarget);
+      orbit?.target.copy(arrivalTarget);
+      camera.zoom=initialZoom*.77;
+    }else if(arrival==='settling'){
+      startTime.current??=performance.now();
+    }else{
+      camera.zoom=initialZoom;
+      if(visitedArrival.current){
+        camera.position.copy(settledPosition);
+        camera.lookAt(settledTarget);
+        orbit?.target.copy(settledTarget);
+        visitedArrival.current=false;
+      }
+    }
     camera.updateProjectionMatrix();
-  },[camera,initialZoom]);
-  return <OrbitControls target={large?fullMapTarget:mapTarget} enablePan={false} enableDamping
+    orbit?.update();
+    invalidate();
+  },[arrival,camera,initialZoom,invalidate,orbit]);
+
+  useFrame(()=>{
+    if(arrival!=='settling'||startTime.current===null)return;
+    const elapsed=performance.now()-startTime.current;
+    const t=MathUtils.smoothstep(elapsed,0,mapArrivalDuration);
+    camera.position.lerpVectors(arrivalPosition,settledPosition,t);
+    target.lerpVectors(arrivalTarget,settledTarget,t);
+    camera.lookAt(target);
+    orbit?.target.copy(target);
+    camera.zoom=initialZoom*MathUtils.lerp(.77,1,t);
+    camera.updateProjectionMatrix();
+    orbit?.update();
+    if(t<1)invalidate();
+  },-.5);
+
+  return <OrbitControls makeDefault target={large?fullMapTarget:mapTarget} enabled={!arrival} enablePan={false} enableDamping
     minPolarAngle={.26} maxPolarAngle={1.24} minZoom={fitZoom*.72} maxZoom={fitZoom*2.2}/>;
 }
 
@@ -334,10 +377,12 @@ function MapRegionLabels({labels}:{labels:RefObject<(HTMLElement|null)[]>}){
   return null;
 }
 
-export default function SheepWorldMap({current,onReturn,fullscreen=false}:{
-  current?:string;onReturn?:()=>void;fullscreen?:boolean;
+export default function SheepWorldMap({current,onReturn,onReady,arrival,fullscreen=false}:{
+  current?:string;onReturn?:()=>void;onReady?:()=>void;fullscreen?:boolean;arrival?:MapArrival;
 }){
   const [firstFrame,setFirstFrame]=useState(false);
+  const preparingFirstFrame=Boolean(onReady);
+  useEffect(()=>{if(firstFrame)onReady?.()},[firstFrame,onReady]);
   const regionLabels=useRef<(HTMLElement|null)[]>([]);
   const [selected,setSelected]=useState<WorldId|null>(()=>fullscreen?null:worlds.find(([id])=>id===current)?.[0]??worlds[0][0]);
   const [confirming,setConfirming]=useState<WorldId|null>(null);
@@ -387,18 +432,18 @@ export default function SheepWorldMap({current,onReturn,fullscreen=false}:{
     <div className="sheep-world-map">
       <Canvas className="sheep-map-stage" style={{visibility:firstFrame||reducedMotion?'visible':'hidden'}}
         orthographic camera={{position:fullscreen?fullMapCameraPosition:[0,11+mapCameraOffsetY,13],near:.1,far:60}}
-        dpr={[1,1.5]} frameloop={reducedMotion?'demand':'always'} shadows
+        dpr={[1,1.5]} frameloop={reducedMotion||preparingFirstFrame?'demand':'always'} shadows
         fallback={fullscreen?<nav className="sheep-map-fallback" aria-label="选择目的地">
           {worlds.map(([id,name])=><a key={id} href={`?scene=${id}`}>{name}</a>)}
         </nav>:<p className="sheep-map-fallback">请从场景列表选择目的地。</p>}>
-        <MapCamera large={fullscreen}/>
+        <MapCamera large={fullscreen} arrival={reducedMotion?undefined:arrival}/>
         <MapRegionLabels labels={regionLabels}/>
         <WorldFirstFrameContext.Provider value={()=>setFirstFrame(true)}>
-          <WorldFirstFrame ready frames={reducedMotion?1:3}/>
+          <WorldFirstFrame ready frames={reducedMotion||preparingFirstFrame?1:3}/>
         </WorldFirstFrameContext.Provider>
         <hemisphereLight args={['#fff9eb','#a78c72',1.85]}/>
         <directionalLight position={[-6,10,5]} intensity={2.05} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-normalBias={.025}/>
-        <FloatingClouds/>
+        {!fullscreen&&<FloatingClouds/>}
         <ClayBase/>
         {routes.map((route,index)=><mesh key={index} position-y={.071} scale-y={.14} receiveShadow>
           <tubeGeometry args={[route,72,.15,8,false]}/><meshStandardMaterial color="#dcb882" roughness={.96}/>

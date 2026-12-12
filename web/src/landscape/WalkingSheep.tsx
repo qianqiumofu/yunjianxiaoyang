@@ -12,6 +12,7 @@ import {gardenSheepLegPose,gardenSheepRig} from './gardenSheepLeg';
 import {plantShadow} from './plantGeometry';
 import {greetSheep} from '../SheepDialogue';
 import {WorldSheepContext} from '../worldSheepContext';
+import '../sheep-story-marker.css';
 
 type Navigation=ReturnType<typeof sheepNavigation>;
 type NavigationProps={landscape:LandscapeConfig;navigationOverride?:Navigation}|{landscape?:never;navigationOverride:Navigation};

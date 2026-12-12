@@ -1,4 +1,7 @@
 .relic-opening {
+  --relic-morph-time: 5.15s;
+  --relic-flight-time: 2.65s;
+  --relic-reveal-time: 1.16s;
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -24,14 +27,51 @@
 .relic-opening-sky {
   position: absolute;
   inset: 0;
+  background: radial-gradient(ellipse at 50% 44%, #fbf9ef 12%, #eeeee1 100%);
+}
+.relic-opening-mist {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+}
+.relic-opening-mist-far {
+  opacity: .7;
   background:
-    radial-gradient(ellipse at 8% 77%, #f9fbf0 2%, transparent 43%),
-    radial-gradient(ellipse at 90% 27%, #f5faef 3%, transparent 44%),
-    radial-gradient(ellipse at 49% 42%, #fff9de 0%, #e4eddf 43%, #c1d8cb 100%);
+    radial-gradient(ellipse 22% 9% at 15% 43%, #fffdf0c9 22%, transparent 100%),
+    radial-gradient(ellipse 17% 8% at 26% 46%, #f9fbf19e 21%, transparent 100%),
+    radial-gradient(ellipse 23% 11% at 78% 33%, #fcfff4d1 19%, transparent 100%),
+    radial-gradient(ellipse 29% 12% at 76% 39%, #ebf6ecce 12%, transparent 100%),
+    radial-gradient(ellipse 34% 14% at 54% 73%, #eef7eed9 19%, transparent 100%);
+}
+.relic-opening-mist-middle {
+  opacity: .67;
+  background:
+    radial-gradient(ellipse 19% 13% at 18% 61%, #fffdf2d9 20%, transparent 100%),
+    radial-gradient(ellipse 28% 12% at 25% 68%, #f5fbf1b5 24%, transparent 100%),
+    radial-gradient(ellipse 18% 12% at 75% 50%, #fffef5c4 13%, transparent 100%),
+    radial-gradient(ellipse 24% 11% at 86% 55%, #f6fbefcc 28%, transparent 100%),
+    radial-gradient(ellipse 29% 10% at 58% 81%, #f3f9edb8 13%, transparent 100%);
+}
+.relic-opening-mist-near {
+  opacity: .6;
+  background:
+    radial-gradient(ellipse 21% 14% at 5% 77%, #fffef5 19%, transparent 100%),
+    radial-gradient(ellipse 28% 15% at 14% 87%, #f9fcf2ed 14%, transparent 97%),
+    radial-gradient(ellipse 30% 14% at 95% 69%, #fbfff7db 15%, transparent 97%),
+    radial-gradient(ellipse 24% 11% at 88% 78%, #f3faeeda 24%, transparent 100%);
+}
+.relic-opening[data-phase="flying"] .relic-opening-mist-far {
+  animation: relic-opening-mist-far-pass var(--relic-flight-time) cubic-bezier(.53,.03,.84,.7) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-mist-middle {
+  animation: relic-opening-mist-middle-pass var(--relic-flight-time) cubic-bezier(.55,.03,.79,.63) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-mist-near {
+  animation: relic-opening-mist-near-pass var(--relic-flight-time) cubic-bezier(.47,.03,.79,.63) both;
 }
 .relic-opening-art {
   position: relative;
-  width: min(62vw, 420px, 63dvh);
+  width: min(71vw, 480px, 66dvh);
   aspect-ratio: 1;
 }
 .relic-opening-art img,
@@ -45,54 +85,138 @@
   object-fit: contain;
   opacity: 0;
 }
+.relic-opening-morph-light {
+  position: absolute;
+  inset: -24%;
+  opacity: 0;
+  background: radial-gradient(ellipse at 47% 42%, #f4edc188 4%, #fbffe666 27%, transparent 68%);
+}
+.relic-opening[data-phase="morphing"] .relic-opening-morph-light {
+  animation: relic-opening-transform-light var(--relic-morph-time) ease-in-out both;
+}
 .relic-opening-object,
 .relic-opening-carved-head { transform-origin: 50% 31%; }
 .relic-opening-carved-head {
+  mask-image: radial-gradient(ellipse 26% 23% at 50% 31%, black 51%, transparent 95%);
   clip-path: polygon(34% 23%, 39% 17%, 47% 17%, 50% 20%, 54% 17%, 61% 17%, 66% 23%,
     67% 29%, 63% 34%, 60% 36%, 58% 42%, 54% 45%, 48% 45%, 43% 42%, 41% 36%, 37% 34%, 33% 29%);
 }
 .relic-opening-sheep,
 .relic-opening-sheep-head { transform-origin: 43% 29%; }
 .relic-opening-sheep-head {
+  mask-image: radial-gradient(ellipse 34% 25% at 43% 29%, black 54%, transparent 96%);
   clip-path: polygon(17% 36%, 19% 27%, 21% 21%, 27% 16%, 33% 14%, 40% 16%, 45% 22%,
     51% 18%, 60% 16%, 67% 18%, 72% 24%, 74% 32%, 71% 39%, 64% 43%, 52% 45%, 42% 44%,
     36% 46%, 25% 46%, 19% 43%);
 }
 .relic-opening[data-phase="morphing"] .relic-opening-object {
-  animation: relic-opening-inspect 3.2s cubic-bezier(.37,.05,.3,1) both;
+  animation: relic-opening-inspect var(--relic-morph-time) cubic-bezier(.38,.09,.29,1) both;
 }
 .relic-opening[data-phase="morphing"] .relic-opening-carved-head {
-  animation: relic-opening-carve 3.2s ease-in-out both;
+  animation: relic-opening-carve var(--relic-morph-time) ease-in-out both;
 }
 .relic-opening[data-phase="morphing"] .relic-opening-sheep-head {
-  animation: relic-opening-form-head 3.2s ease-in-out both;
+  animation: relic-opening-form-head var(--relic-morph-time) ease-in-out both;
 }
 .relic-opening[data-phase="morphing"] .relic-opening-sheep {
-  animation: relic-opening-form-sheep 3.2s ease-in-out both;
+  animation: relic-opening-form-sheep var(--relic-morph-time) ease-in-out both;
 }
-.relic-opening[data-phase="flying"] .relic-opening-sheep { opacity: 1; }
-.relic-opening[data-phase="flying"] .relic-opening-character {
-  animation: relic-opening-flight 1.7s linear both;
-}
-.relic-opening-cloud-bank {
+.relic-opening-flight-model,
+.relic-opening-rear-silhouette {
   position: absolute;
-  inset: -12%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at 16% 62%, #fbfcf6 14%, #eef4eadc 31%, transparent 48%),
-    radial-gradient(ellipse at 83% 47%, #fffef7 17%, #eef4e9de 36%, transparent 56%),
-    radial-gradient(ellipse at 51% 45%, #fafbf4 17%, #e9f2e9ef 47%, #ebf2e8 74%);
 }
-.relic-opening[data-phase="flying"] .relic-opening-cloud-bank {
-  animation: relic-opening-cloud-in 1.7s ease-in-out both;
+.relic-opening[data-phase="turning"] .relic-opening-character {
+  animation: relic-opening-turn var(--relic-turn-time) ease-in-out both;
 }
-.relic-opening[data-phase="covered"] .relic-opening-cloud-bank {
+.relic-opening[data-phase="turning"] .relic-opening-sheep {
+  animation: relic-opening-front-out var(--relic-turn-time) ease-in-out both;
+}
+.relic-opening[data-phase="turning"] :is(.relic-opening-flight-model,.relic-opening-rear-silhouette) {
+  animation: relic-opening-back-in var(--relic-turn-time) ease-in-out both;
+}
+.relic-opening[data-phase="flying"] :is(.relic-opening-flight-model,.relic-opening-rear-silhouette) { opacity: 1; }
+.relic-opening[data-phase="flying"] .relic-opening-character {
+  animation: relic-opening-flight var(--relic-flight-time) linear both;
+}
+.relic-opening-fly-clouds,
+.relic-opening-burst-clouds,
+.relic-opening-cloud-gate,
+.relic-opening-cloud-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.relic-opening-fly-clouds { opacity: 0; }
+.relic-opening-burst-clouds { visibility: hidden; }
+.relic-opening-burst-bank g { transform-box: view-box; transform-origin: center; opacity: 0; }
+.relic-opening-fly-clouds g,
+.relic-opening-cloud-gate g { transform-box: view-box; transform-origin: center; }
+.relic-opening-cloud-veil {
+  opacity: 0;
+  background: radial-gradient(ellipse at 48% 45%, #fdfbef 5%, #eef3e7 61%, #e2ebe2);
+}
+.relic-opening-cloud-gate { opacity: 0; }
+.relic-opening[data-phase="flying"] .relic-opening-fly-clouds { animation: relic-opening-fly-emerge var(--relic-flight-time) linear both; }
+.relic-opening[data-phase="flying"] .relic-opening-fly-left {
+  animation: relic-opening-fly-left var(--relic-flight-time) cubic-bezier(.58,.04,.8,.64) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-fly-right {
+  animation: relic-opening-fly-right var(--relic-flight-time) cubic-bezier(.58,.04,.8,.64) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-burst-clouds { visibility: visible; }
+.relic-opening-burst-bank-1 { --burst-delay: .19s; --burst-time: .63s; }
+.relic-opening-burst-bank-2 { --burst-delay: .57s; --burst-time: .54s; }
+.relic-opening-burst-bank-3 { --burst-delay: .89s; --burst-time: .48s; }
+.relic-opening-burst-bank-4 { --burst-delay: 1.17s; --burst-time: .43s; }
+.relic-opening-burst-bank-5 { --burst-delay: 1.42s; --burst-time: .39s; }
+.relic-opening[data-phase="flying"] .relic-opening-burst-left {
+  animation: relic-opening-burst-left var(--burst-time) cubic-bezier(.35,.04,.54,1) var(--burst-delay) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-burst-right {
+  animation: relic-opening-burst-right var(--burst-time) cubic-bezier(.35,.04,.54,1) var(--burst-delay) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-cloud-veil {
+  animation: relic-opening-cloud-in var(--relic-flight-time) linear both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-cloud-gate {
+  animation: relic-opening-gate-appear var(--relic-flight-time) linear both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-gate-left {
+  animation: relic-opening-gate-left-in var(--relic-flight-time) cubic-bezier(.57,.05,.35,1) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-gate-right {
+  animation: relic-opening-gate-right-in var(--relic-flight-time) cubic-bezier(.57,.05,.35,1) both;
+}
+.relic-opening[data-phase="flying"] .relic-opening-gate-lower {
+  animation: relic-opening-gate-lower-in var(--relic-flight-time) cubic-bezier(.57,.05,.35,1) both;
+}
+.relic-opening[data-phase="covered"] :is(.relic-opening-cloud-veil,.relic-opening-cloud-gate) {
   opacity: 1;
-  transform: scale(1.22);
+}
+.relic-opening[data-phase="covered"] :is(.relic-opening-sky,.relic-opening-mist,.relic-opening-fly-clouds) {
+  visibility: hidden;
 }
 .relic-opening[data-revealing="true"] .relic-opening-stage {
-  animation: relic-opening-reveal 650ms cubic-bezier(.24,.54,.35,1) both;
+  animation: relic-opening-reveal var(--relic-reveal-time) ease both;
+}
+.relic-opening[data-revealing="true"] .relic-opening-cloud-veil {
+  animation: relic-opening-veil-out var(--relic-reveal-time) ease-out both;
+}
+.relic-opening[data-revealing="true"] .relic-opening-gate-left {
+  animation: relic-opening-gate-left-out var(--relic-reveal-time) cubic-bezier(.31,.02,.31,1) both;
+}
+.relic-opening[data-revealing="true"] .relic-opening-gate-right {
+  animation: relic-opening-gate-right-out var(--relic-reveal-time) cubic-bezier(.31,.02,.31,1) both;
+}
+.relic-opening[data-revealing="true"] .relic-opening-gate-lower {
+  animation: relic-opening-gate-lower-out var(--relic-reveal-time) cubic-bezier(.31,.02,.31,1) both;
 }
 .relic-opening[data-revealing="true"] button {
   opacity: 0;
@@ -118,49 +242,160 @@
 }
 
 @keyframes relic-opening-inspect {
-  0% { opacity: 0; transform: translateY(3%) scale(.96); }
-  14%, 23% { opacity: 1; transform: translateY(0) scale(1); }
-  47% { opacity: 1; transform: translateY(19%) scale(2.38); }
-  63%, 100% { opacity: 0; transform: translateY(19%) scale(2.45); }
+  0% { opacity: 0; transform: translateY(1%) scale(.99); }
+  10%, 17% { opacity: 1; transform: translateY(0) scale(1); }
+  57% { opacity: .99; transform: translateY(18%) scale(2.05); }
+  78%, 100% { opacity: 0; transform: translateY(18%) scale(2.15); }
 }
 @keyframes relic-opening-carve {
-  0%, 45% { opacity: 0; transform: translateY(19%) scale(2.38); }
-  50% { opacity: 1; transform: translateY(19%) scale(2.4); }
-  62% { opacity: .85; transform: translate(-5%, 14%) rotate(7deg) skewY(-8deg) scale(1.66, 1.83); }
-  76%, 100% { opacity: 0; transform: translate(-11%, 4%) rotate(12deg) skewY(-10deg) scale(1.2, 1.38); }
+  0%, 52% { opacity: 0; transform: translateY(18%) scale(2.01); }
+  61% { opacity: .84; transform: translateY(17%) scale(2.05); }
+  71% { opacity: .75; transform: translate(-2%, 12%) rotate(3deg) scale(1.66, 1.76); }
+  91%, 100% { opacity: 0; transform: translate(-7%, 4%) rotate(6deg) scale(1.16, 1.24); }
 }
 @keyframes relic-opening-form-head {
-  0%, 53% { opacity: 0; transform: translate(8%, 19%) rotate(-10deg) scale(.9, 1.26); }
-  68% { opacity: 1; transform: translate(4%, 10%) rotate(-4deg) scale(.94, 1.08); }
-  82% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1); }
-  96%, 100% { opacity: 0; transform: translate(0, 0) rotate(0) scale(1); }
+  0%, 54% { opacity: 0; transform: translate(8%, 18%) rotate(-6deg) scale(1.09, 1.24); }
+  72% { opacity: .87; transform: translate(5%, 12%) rotate(-3deg) scale(1.01, 1.12); }
+  88% { opacity: .64; transform: translate(0, 0) rotate(0) scale(1); }
+  99%, 100% { opacity: 0; transform: translate(0, 0) rotate(0) scale(1); }
 }
 @keyframes relic-opening-form-sheep {
-  0%, 60% { opacity: 0; transform: translate(5%, 15%) scale(.8, .25); }
-  75% { opacity: .45; transform: translate(2%, 6%) scale(.92, .72); }
-  91%, 100% { opacity: 1; transform: translate(0, 0) scale(1); }
+  0%, 60% { opacity: 0; transform: translate(4%, 16%) scale(.88, .73); }
+  76% { opacity: .31; transform: translate(2%, 9%) scale(.93, .85); }
+  92%, 100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes relic-opening-transform-light {
+  0%, 42%, 100% { opacity: 0; transform: scale(.92); }
+  68% { opacity: .65; transform: scale(1.08); }
+  87% { opacity: .27; transform: scale(1.04); }
+}
+@keyframes relic-opening-turn {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(0,3%) scale(1.06); }
+}
+@keyframes relic-opening-front-out {
+  0%, 10% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+@keyframes relic-opening-back-in {
+  0%, 8% { opacity: 0; }
+  55%, 100% { opacity: 1; }
 }
 @keyframes relic-opening-flight {
-  0% { opacity: 1; transform: perspective(680px) translate(0, 0) rotateY(0) rotate(0) scale(1);
-    animation-timing-function: cubic-bezier(.24,.66,.4,1); }
-  27% { opacity: 1; transform: perspective(680px) translate(1%, 4%) rotateY(34deg) rotate(11deg) scale(.98, .94);
-    animation-timing-function: cubic-bezier(.72,.02,.86,.42); }
-  78% { opacity: 1; transform: perspective(680px) translate(-35%, -28%) rotateY(55deg) rotate(20deg) scale(.42);
-    animation-timing-function: ease-out; }
-  100% { opacity: 0; transform: perspective(680px) translate(-64%, -59%) rotateY(60deg) rotate(22deg) scale(.13); }
+  0% { opacity: 1; transform: translate(0,3%) scale(1.06);
+    animation-timing-function: ease-in-out; }
+  28% { opacity: 1; transform: translate(0,-5%) scale(1.09);
+    animation-timing-function: ease-in-out; }
+  71% { opacity: 1; transform: translate(-1%,-9%) scale(1.06);
+    animation-timing-function: cubic-bezier(.68,.03,.9,.49); }
+  100% { opacity: 0; transform: translate(-3%,-34%) scale(.13); }
+}
+@keyframes relic-opening-fly-emerge {
+  0% { opacity: 0; }
+  25%, 88% { opacity: .93; }
+  100% { opacity: .72; }
+}
+@keyframes relic-opening-burst-left {
+  0% { opacity: 0; transform: translate(7%,-2%) scale(.64); }
+  15% { opacity: .92; }
+  48% { opacity: .93; transform: translate(-24%,4%) scale(1.23); }
+  100% { opacity: 0; transform: translate(-73%,17%) scale(1.77); }
+}
+@keyframes relic-opening-burst-right {
+  0% { opacity: 0; transform: translate(-7%,0) scale(.64); }
+  15% { opacity: .92; }
+  48% { opacity: .93; transform: translate(25%,-3%) scale(1.24); }
+  100% { opacity: 0; transform: translate(74%,-12%) scale(1.80); }
+}
+@keyframes relic-opening-mist-far-pass {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(11%,6%) scale(1.22); opacity: .9; }
+}
+@keyframes relic-opening-mist-middle-pass {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(19%,12%) scale(1.51); opacity: .94; }
+}
+@keyframes relic-opening-mist-near-pass {
+  0%, 22% { transform: translate(0,0) scale(1); }
+  to { transform: translate(28%,15%) scale(1.8); opacity: .98; }
+}
+@keyframes relic-opening-fly-left {
+  0%, 17% { transform: translate(0,0) scale(1); }
+  to { transform: translate(-37%,13%) scale(1.74); }
+}
+@keyframes relic-opening-fly-right {
+  0%, 16% { transform: translate(0,0) scale(1); }
+  to { transform: translate(44%,21%) scale(1.9); }
 }
 @keyframes relic-opening-cloud-in {
-  0%, 39% { opacity: 0; transform: translate(-14%, -9%) scale(.8); }
-  68% { opacity: .46; transform: translate(-5%, -3%) scale(1.02); }
-  91%, 100% { opacity: 1; transform: translate(0, 0) scale(1.22); }
+  0%, 65% { opacity: 0; }
+  83% { opacity: .34; }
+  100% { opacity: 1; }
+}
+@keyframes relic-opening-gate-appear {
+  0%, 60% { opacity: 0; }
+  77%, 100% { opacity: 1; }
+}
+@keyframes relic-opening-gate-left-in {
+  0%, 59% { transform: translate(-63%,9%) scale(1.3); }
+  to { transform: translate(0,0) scale(1); }
+}
+@keyframes relic-opening-gate-right-in {
+  0%, 59% { transform: translate(66%,4%) scale(1.33); }
+  to { transform: translate(0,0) scale(1); }
+}
+@keyframes relic-opening-gate-lower-in {
+  0%, 65% { transform: translate(5%,43%) scale(1.2); }
+  to { transform: translate(0,0) scale(1); }
+}
+@keyframes relic-opening-gate-left-out {
+  to { transform: translate(-72%,1%) scale(1.18); opacity: .6; }
+}
+@keyframes relic-opening-gate-right-out {
+  to { transform: translate(74%,2%) scale(1.19); opacity: .6; }
+}
+@keyframes relic-opening-gate-lower-out {
+  to { transform: translate(0,45%) scale(1.12); opacity: .55; }
+}
+@keyframes relic-opening-veil-out {
+  0% { opacity: 1; }
+  54%, 100% { opacity: 0; }
 }
 @keyframes relic-opening-reveal {
-  from { opacity: 1; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.075); }
+  0%, 55% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes relic-opening-status-in { from { opacity: 0; } to { opacity: 1; } }
 
+.relic-opening[data-opening="clouds"] { --relic-reveal-time: var(--map-arrival-time, 1.26s); }
+.relic-opening[data-opening="clouds"] .cloud-opening-travel {
+  background: radial-gradient(ellipse at 52% 39%, #fffbee, #e8f0de);
+}
+.relic-opening[data-opening="clouds"][data-revealing="true"] .cloud-opening-travel {
+  animation: cloud-opening-blend-out var(--relic-reveal-time) ease-in-out both;
+}
+.cloud-passage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.portal:has(.relic-opening[data-opening="clouds"][data-revealing="true"]) .world-map-explorer-fullscreen {
+  animation: cloud-opening-map-in var(--map-arrival-time, 1.26s) ease-in-out both;
+}
+@keyframes cloud-opening-blend-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes cloud-opening-map-in {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .relic-opening[data-revealing="true"] .relic-opening-stage { animation-duration: .2s; }
+  .relic-opening, .relic-opening[data-opening="clouds"] { --relic-reveal-time: .2s; }
+  .relic-opening[data-revealing="true"] .relic-opening-cloud-gate g { animation: none; }
+  .portal:has(.relic-opening[data-opening="clouds"][data-revealing="true"]) .world-map-explorer-fullscreen {
+    animation-duration: .2s;
+  }
   @keyframes relic-opening-reveal { from { opacity: 1; } to { opacity: 0; } }
 }

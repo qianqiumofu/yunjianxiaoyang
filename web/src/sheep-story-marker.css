@@ -1,0 +1,64 @@
+.sheep-story-marker { pointer-events: none; }
+
+.sheep-story-marker .sheep-story-question {
+  --marker-edge: #a57840;
+  --marker-paper: #fff0c4;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--story-question-size, 30px);
+  height: var(--story-question-size, 30px);
+  padding: 0 0 1px;
+  border: 1px solid var(--marker-edge);
+  border-radius: 50%;
+  background: linear-gradient(155deg, #fffdf0 10%, var(--marker-paper) 88%);
+  color: #674823;
+  box-shadow: inset 0 0 0 2px #fffdf2aa, 0 3px 9px #30291b38;
+  font: 700 calc(var(--story-question-size, 30px) * .61)/1 Georgia, serif;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheep-story-question::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #c4975745;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.sheep-story-question::after {
+  content: '';
+  position: absolute;
+  width: 19%;
+  aspect-ratio: 1;
+  bottom: -1px;
+  left: 50%;
+  transform: translate(-50%, 35%) rotate(45deg);
+  background: var(--marker-paper);
+  border-right: 1px solid var(--marker-edge);
+  border-bottom: 1px solid var(--marker-edge);
+  pointer-events: none;
+}
+
+.sheep-story-marker .sheep-story-question:hover {
+  --marker-edge: #98612a;
+  --marker-paper: #ffe3a2;
+}
+
+.sheep-story-marker .sheep-story-question:focus-visible {
+  outline: 2px solid #805927;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheep-story-question { animation: sheep-story-marker-in .28s ease-out both; }
+}
+
+@keyframes sheep-story-marker-in {
+  from { opacity: 0; transform: translateY(3px) scale(.87); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}

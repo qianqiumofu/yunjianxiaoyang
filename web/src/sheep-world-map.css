@@ -42,11 +42,17 @@
   overflow: hidden;
   border: 1px solid #e1e4da;
   border-radius: 15px;
-  background: #f8f7f0;
+  background:
+    radial-gradient(ellipse 23% 13% at 13% 22%, #fffef7 11%, #f6fbf1b8 36%, transparent 100%),
+    radial-gradient(ellipse 27% 16% at 83% 24%, #fffef7 9%, #f2faf1b3 34%, transparent 100%),
+    radial-gradient(ellipse 36% 18% at 19% 73%, #fffdf6 13%, #f5f9f3d1 45%, transparent 100%),
+    radial-gradient(ellipse 34% 18% at 86% 75%, #f9fdf5 11%, #f0f7f2b8 47%, transparent 100%),
+    radial-gradient(ellipse 56% 25% at 53% 97%, #fcfdf7 12%, #edf4f0cc 43%, transparent 100%),
+    linear-gradient(180deg, #f7f6ec, #e9f2eb 58%, #eef2ef 100%);
 }
 .world-map-dialog .sheep-world-map { height: 100%; }
 .sheep-map-stage {
-  background: radial-gradient(ellipse 55% 60% at 50% 40%, #e1e5ed 0%, #e8ebf066 60%, transparent 100%) no-repeat center bottom / 100% 160px;
+  background: radial-gradient(ellipse 55% 60% at 50% 40%, #dce7e5a8 0%, #e4efec59 60%, transparent 100%) no-repeat center bottom / 100% 160px;
 }
 .world-map-explorer .sheep-map-portal {
   display: flex;
@@ -194,7 +200,9 @@
   height: 100%;
   border: 0;
   border-radius: 0;
+  background: transparent;
 }
+.world-map-explorer-fullscreen .sheep-map-stage { background: transparent; }
 .sheep-map-labels {
   position: absolute;
   inset: 0;

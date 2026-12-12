@@ -5,7 +5,7 @@ import type {RelicSheepId} from './landscape/catalogSheepProfiles';
 import {sheepArt} from './DiscoverCarousel';
 import {patternHuntProgress,SheepQuestion,useSheepChallenges} from './SheepChallenges';
 import MagnifierProgressBadge,{magnifierProgressLabel} from './MagnifierProgressBadge';
-import RelicArchive,{relicArchiveTheme} from './RelicArchive';
+import RelicArchive from './RelicArchive';
 
 const introductions:Record<RelicSheepId,string>={
   r0:'我肩上有三张卷角羊脸。绕我走一圈，猜猜哪张最像在对你打招呼？',
@@ -76,7 +76,7 @@ export function greetSheep(id:RelicSheepId){
   window.dispatchEvent(new CustomEvent(dialogueEvent,{detail:id}));
 }
 
-export default function SheepDialogue(){
+export default function SheepDialogue({scene}:{scene:string}){
   const [id,setId]=useState<RelicSheepId|null>(null);
   const {progress,record}=useSheepChallenges();
   const [showPhoto,setShowPhoto]=useState(false);
@@ -107,8 +107,7 @@ export default function SheepDialogue(){
     setTab(next);
     if(next==='details')setDetailsOpened(true);
   }
-  return <dialog ref={dialog} className="scene-sheep-dialog" aria-label={relic.name}
-    style={relicArchiveTheme(id)}
+  return <dialog ref={dialog} className="scene-sheep-dialog" data-archive-scene={scene} aria-label={relic.name}
     onClose={event=>{if(event.target===event.currentTarget)setId(null)}} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close()}}>
     <article className="sheep-dialog-card">
       <h2 className="sheep-dialog-name">{relic.name}</h2>
@@ -139,7 +138,6 @@ export default function SheepDialogue(){
         </button>
         <div className="sheep-dialog-details sheep-dialog-sheet">
           <dl className="sheep-dialog-facts">
-            <div className="sheep-dialog-fact"><dt>编号</dt><dd>{id.toUpperCase()}</dd></div>
             <div className="sheep-dialog-fact"><dt>朝代</dt><dd>{period}</dd></div>
             <div className="sheep-dialog-fact"><dt>外貌</dt><dd>{appearance}</dd></div>
           </dl>

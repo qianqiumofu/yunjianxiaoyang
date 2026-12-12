@@ -101,6 +101,6 @@ export default function SceneHeader({current}:{current:string}){
           <WorldMapEntry current={current} onReturn={()=>mapDialog.current?.close()}/>
         </div>
       </dialog>,document.body)}
-    <SheepDialogue/>
+    <SheepDialogue scene={current}/>
   </>;
 }

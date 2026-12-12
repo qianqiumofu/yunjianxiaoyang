@@ -3,11 +3,15 @@ import SiteBrand,{HomeLink} from './SiteBrand';
 import {patternHuntProgress,useSheepChallenges} from './SheepChallenges';
 import RoundClose from './RoundClose';
 import Intro from './Intro';
+import RelicOpening from './RelicOpening';
+import CloudOpening from './CloudOpening';
 import WorldMapEntry from './WorldMapEntry';
+import {mapArrivalDuration} from './mapArrival';
+import MapCloudSurround from './MapCloudSurround';
 import HomeBackdrop from './HomeBackdrop';
-import {lazy,Suspense,useEffect,useRef,useState,type ReactNode} from 'react';
+import {lazy,Suspense,useCallback,useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import catalog from './catalog.json';
-import RelicArchive,{relicArchiveTheme} from './RelicArchive';
+import RelicArchive from './RelicArchive';
 import DiscoverCarousel, {loadDiscoverImages} from './DiscoverCarousel';
 import './portal.css';
 import {migratePatternProgress} from './patternStickers';
@@ -65,6 +69,18 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
   const sceneGroup=worlds.find(([scene])=>scene===embedded?.scene)?.[2];
   const [showIntro,setShowIntro]=useState(!embedded&&params.get('intro')==='original'&&!returningToWorlds&&!linkedRelic);
   const [introFinished,setIntroFinished]=useState(false);
+  const introMode=params.get('intro');
+  const [opening,setOpening]=useState(!embedded&&returningToWorlds&&(introMode==='clouds'||introMode==='relic')?introMode:null);
+  const [mapReady,setMapReady]=useState(false);
+  const [mapSettling,setMapSettling]=useState(false);
+  const enterMap=useCallback(()=>setMapSettling(true),[]);
+  const signalMapReady=useCallback(()=>setMapReady(true),[]);
+  const finishOpening=useCallback(()=>{
+    setOpening(null);
+    const url=new URL(location.href);
+    url.searchParams.delete('intro');
+    history.replaceState(history.state,'',url);
+  },[]);
   const [tab,setTab]=useState(initialTab);
   const [group,setGroup]=useState(linkedRelic?.group??sceneGroup??'青铜器');
   const {found,recordDiscovery}=useDiscoveries();
@@ -119,7 +135,11 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
     }}/>;
 
   const selectedWorld=worlds.find(([, , worldGroup])=>worldGroup===selected?.group);
-  return <div className={`portal portal-tab-${tab}${introFinished?' portal-intro-finished':''}${embedded?' portal-embedded':''}`}>
+  return <div className={`portal portal-tab-${tab}${introFinished?' portal-intro-finished':''}${embedded?' portal-embedded':''}`}
+    style={opening==='clouds'?{'--map-arrival-time':`${mapArrivalDuration}ms`} as CSSProperties:undefined}>
+    {tab===1&&!embedded&&<MapCloudSurround/>}
+    {opening==='clouds'&&<CloudOpening mapReady={mapReady} onDone={finishOpening} onReveal={enterMap}/>}
+    {opening==='relic'&&<RelicOpening worldReady={mapReady} onDone={finishOpening}/>}
     {showIntro&&<Intro onDone={()=>{setIntroFinished(true);setShowIntro(false)}}/>}
     {embedded?<nav className="scene-library-nav" aria-label="场景资料分类">
       {[0,4].map(id=><button type="button" key={id} aria-current={tab===id?'page':undefined}
@@ -134,7 +154,7 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
         <div className="portal-hero-copy">
           <h1 className="home-title"><span className="home-title-first">云里慢悠悠</span><span className="home-title-second">去找古小羊<span className="home-title-sheep">🐑</span></span></h1>
           <p>在软软的云间小世界里，藏着来自千百年前的吉羊纹样。</p>
-          <a className="portal-cta" href="?tab=worlds">开启云间小旅程 →</a>
+          <a className="portal-cta" href="?tab=worlds&intro=clouds">开启云间小旅程 →</a>
           <p className="home-english">A LITTLE WANDER&nbsp;&nbsp; A LITTLE WONDER</p>
         </div>
       </section>}
@@ -143,7 +163,8 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
           <div><small>0{tab===4?3:tab+1} / {['DISCOVER','WANDER','CREATE','COLLECT','PATTERNS'][tab]}</small><h2>{titles[tab]}</h2></div>
           <p>{descriptions[tab]}</p>
         </div>}
-        {tab===1?<div className="portal-module"><WorldMapEntry fullscreen/></div>:<PortalModule key={tab} preload={tab===0&&!embedded?loadDiscoverImages:undefined}>
+        {tab===1?<div className="portal-module"><WorldMapEntry fullscreen onReady={opening?signalMapReady:undefined}
+          arrival={opening==='clouds'?(mapSettling?'settling':'waiting'):undefined}/></div>:<PortalModule key={tab} preload={tab===0&&!embedded?loadDiscoverImages:undefined}>
           {tab===4&&library}
           {tab===0&&<>
             <div className="portal-filters">
@@ -177,8 +198,8 @@ export default function Portal({embedded}:{embedded?:{start:SceneLibraryTab;scen
         <form method="dialog"><button type="submit" autoFocus>关闭</button></form>
       </dialog>
     </footer>}
-    {selected&&<dialog ref={archive} className="scene-sheep-dialog" aria-label={`${selected.name}文物档案`}
-      style={relicArchiveTheme(selected.id)}
+    {selected&&<dialog ref={archive} className="scene-sheep-dialog"
+      data-archive-scene={embedded?.scene??selectedWorld?.[0]} aria-label={`${selected.name}文物档案`}
       onClose={event=>{
         if(event.target!==event.currentTarget)return;
         event.stopPropagation();

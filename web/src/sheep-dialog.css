@@ -1,10 +1,11 @@
 .scene-sheep-dialog {
-  --card-accent: color-mix(in srgb, var(--sheep-card-tone) 93%, var(--sheep-color));
+  --card-accent: #486951;
+  --card-base: #fffaf0;
   --card-ink: color-mix(in srgb, var(--card-accent) 55%, #211919);
-  --card-paper: color-mix(in srgb, var(--card-accent) 9%, #fffaf0);
-  --card-line: color-mix(in srgb, var(--card-accent) 28%, #fffaf0);
-  --card-tint: color-mix(in srgb, var(--card-accent) 16%, #fffaf0);
-  --card-surface: color-mix(in srgb, var(--card-accent) 4%, #fffdf8);
+  --card-paper: color-mix(in srgb, var(--card-accent) 9%, var(--card-base));
+  --card-line: color-mix(in srgb, var(--card-accent) 28%, var(--card-base));
+  --card-tint: color-mix(in srgb, var(--card-accent) 16%, var(--card-base));
+  --card-surface: color-mix(in srgb, var(--card-accent) 4%, var(--card-base));
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -21,6 +22,26 @@
   background: var(--card-paper);
   box-shadow: 0 16px 52px #241c173d;
   font: 14px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+}
+.scene-sheep-dialog[data-archive-scene="bronze"] {
+  --card-accent: #4b6573;
+  --card-base: #f8fbfb;
+}
+.scene-sheep-dialog[data-archive-scene="jade"] {
+  --card-accent: #80552d;
+  --card-base: #fff7e7;
+}
+.scene-sheep-dialog[data-archive-scene="ceramic"] {
+  --card-accent: #3b6e63;
+  --card-base: #f3faf3;
+}
+.scene-sheep-dialog[data-archive-scene="garden"] {
+  --card-accent: #526a44;
+  --card-base: #fbf8ed;
+}
+.scene-sheep-dialog[data-archive-scene="stone"] {
+  --card-accent: #6e624b;
+  --card-base: #fbf4e9;
 }
 .scene-sheep-dialog::backdrop { background: #322b246b; }
 .sheep-dialog-card {
