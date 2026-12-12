@@ -33,7 +33,7 @@ export default function CeramicStudy(){
   const query=new URLSearchParams(location.search).get('stage');
   const stage:CeramicStage=stageNames.includes(query as CeramicStage)?query as CeramicStage:'complete';
   const [view,setView]=useState<View>('full'),[motion,setMotion]=useState(true),[reset,setReset]=useState(0);
-  const {reaction,storyCue,speaker,narrator,signal,closeStory}=useSheepSignal();
+  const {reaction,storyCue,speaker,narrator,signal,closeStory}=useSheepSignal(3.1);
   useEffect(()=>{document.title='云间寻小羊 · 青釉溪坞'},[]);
   return <div className="ceramic-study season-ceramic">
     <SceneHeader current="ceramic"/>
@@ -47,7 +47,7 @@ export default function CeramicStudy(){
       <SceneCloseups label="近看溪坞" views={closeups} selected={closeups.find(item=>item.id===view)??null} onSelect={next=>{setView(next?.id??'full');setReset(v=>v+1)}}/>
       <div className="creek-bottom"><div><span className="creek-status"/>一溪青色，两岸新篁</div><div className="creek-controls"><button aria-pressed={!motion} onClick={()=>setMotion(v=>!v)}>{motion?'暂停动态':'恢复动态'}</button><span/><button onClick={()=>{setView('full');setReset(v=>v+1)}}>复位视角 ↺</button></div></div>
       {speaker&&narrator&&<SheepStoryCard id={speaker} name={narrator.name} onClose={closeStory}/>}
-      <div className="creek-help">点击桥头陶哨呼唤羊羊 · 点击羊羊对话 · 拖动羊羊移动 · 拖动空白处环顾 · 滚轮缩放</div>
+      <div className="creek-help">轻点下游的小漩涡呼唤羊羊 · 点击羊羊对话 · 拖动羊羊移动 · 拖动空白处环顾 · 滚轮缩放</div>
     </main><footer className="creek-footer"><span>青釉溪坞 · 陶瓷组</span><span>一方小境，一段珍藏</span></footer>
   </div>;
 }

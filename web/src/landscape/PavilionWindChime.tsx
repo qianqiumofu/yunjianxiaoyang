@@ -3,7 +3,7 @@ import {useFrame,useThree} from '@react-three/fiber';
 import {useMemo,useRef} from 'react';
 import {Group,MathUtils,Vector3} from 'three';
 import type {Point2} from './config';
-import {playSheepSignalSound,startSheepSignalWhenReady} from '../sheepSignalSounds';
+import {playWindChimeSound,startSheepSignalWhenReady} from '../sheepSignalSounds';
 import InteractionMarker from '../InteractionMarker';
 
 const lowerBy=.30;
@@ -53,7 +53,7 @@ export default function PavilionWindChime({position,onRing}:{
       if(now-state.lastHit>=72){
         state.lastHit=now;
         const volume=MathUtils.clamp(Math.abs(state.strikerSpeed)/5.4,.19,1);
-        playSheepSignalSound('chime',volume,state.striker>0?0:1);
+        playWindChimeSound(volume,state.striker>0?0:1);
       }
     }
 

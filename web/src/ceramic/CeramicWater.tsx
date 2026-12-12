@@ -1,13 +1,30 @@
-import {useMemo,useEffect,useRef} from 'react';
+import {useMemo,useEffect,useRef,type RefObject} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as T from 'three';
 import {creekRibbon} from './terrainGeometry';
 import {creekStart,creekEnd,falls,waterHeight,creekCenter,creekWidth,toWorld} from './config';
 import {random} from '../landscape/layout';
+import {creekEddyRadius} from './creekEddyLayout';
+import type {Point2} from '../landscape/config';
 import PlantInstances,{type PlantPart} from '../landscape/PlantInstances';
 
-const vertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const fragment=`uniform float time;uniform vec3 deep;uniform vec3 shallow;uniform float falling;varying vec2 vUv;
+const vertex=`
+varying vec2 vUv;
+varying vec2 waterPoint;
+uniform vec4 eddy;
+void main(){
+  vUv=uv;
+  waterPoint=position.xz;
+  vec3 surface=position;
+  if(eddy.w>0.0){
+    float distanceToCenter=distance(waterPoint,eddy.xy)/eddy.z;
+    float funnel=1.0-smoothstep(0.0,1.0,distanceToCenter);
+    surface.y-=.086*funnel*funnel*eddy.w;
+    surface.y+=.015*(1.0-smoothstep(.0,.19,abs(distanceToCenter-.78)))*eddy.w;
+  }
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(surface,1.);
+}`;
+const fragment=`uniform float time;uniform vec3 deep;uniform vec3 shallow;uniform float falling;uniform vec4 eddy;varying vec2 vUv;varying vec2 waterPoint;
 void main(){
  float edge=abs(vUv.x*2.-1.);vec3 col=mix(deep,shallow,smoothstep(.28,1.,edge)*.66);
  float line=sin(vUv.y*160.-time*1.6+sin(vUv.x*21.+vUv.y*15.)*.9);
@@ -25,6 +42,22 @@ void main(){
  float impact=pow(vUv.y,9.)*(.12+.12*sin(time*9.+vUv.x*35.));
  cascade=mix(cascade,vec3(.91,.98,.94),impact);
  col=mix(col,cascade,falling);
+ if(eddy.w>0.0){
+   vec2 offset=waterPoint-eddy.xy;
+   float radius=length(offset)/eddy.z;
+   float angle=atan(offset.y,offset.x+.00001);
+   float silhouette=1.0-smoothstep(.77,1.0,radius);
+   float hollow=1.0-smoothstep(.12,.70,radius);
+   float shadow=.66+.34*sin(angle+.6);
+   vec3 bowl=mix(vec3(.23,.53,.45)*shadow,vec3(.092,.29,.26),hollow);
+   float turn=angle*2.0-radius*18.0-time*2.9;
+   float pulledWater=pow(.5+.5*cos(turn),7.)*smoothstep(.13,.29,radius);
+   float fromLip=(radius-.78)*10.0;
+   float lip=exp(-fromLip*fromLip);
+   float lipLight=.48+.52*smoothstep(-.65,.8,cos(angle-.65));
+   bowl=mix(bowl,vec3(.63,.96,.81),min(.94,pulledWater*.78+lip*lipLight*.50));
+   col=mix(col,bowl,silhouette*eddy.w);
+ }
  gl_FragColor=vec4(col,.94);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -41,13 +74,16 @@ function cascadeGeometry(v:number){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();return g;
 }
 
-export default function CeramicWater({motion}:{motion:boolean}){
+export default function CeramicWater({motion,eddy}:{motion:boolean;eddy?:RefObject<{point:Point2;strength:number}>}){
   const materials=useRef<T.ShaderMaterial[]>([]),{invalidate}=useThree();
   const geometries=useMemo(()=>{
     const edges=[creekStart,...falls,creekEnd];
     return {pools:edges.slice(0,-1).map((from,i)=>creekRibbon(from,edges[i+1]+(i<2?.02:0),waterHeight(from+.01))),falls:falls.map(cascadeGeometry)};
   },[]);
-  const uniforms=useMemo(()=>[0,0,0,1,1].map(falling=>({time:{value:0},falling:{value:falling},deep:{value:new T.Color('#6ec4be')},shallow:{value:new T.Color('#c3d9b0')}})),[]);
+  const uniforms=useMemo(()=>[0,0,0,1,1].map((falling)=>({
+    time:{value:0},falling:{value:falling},deep:{value:new T.Color('#6ec4be')},shallow:{value:new T.Color('#c3d9b0')},
+    eddy:{value:new T.Vector4(0,0,creekEddyRadius,0)},
+  })),[]);
   const foam=useMemo(()=>{
     const items:PlantPart[]=[];
     falls.forEach((v,k)=>{for(let i=0;i<22;i++){
@@ -56,7 +92,14 @@ export default function CeramicWater({motion}:{motion:boolean}){
     }});return items;
   },[]),bubble=useMemo(()=>new T.SphereGeometry(1,10,5),[]);
   useEffect(()=>{if(!motion)return;const timer=setInterval(invalidate,1000/24);return()=>clearInterval(timer)},[motion,invalidate]);
-  useFrame((_,dt)=>{if(motion)materials.current.forEach(m=>{if(m)m.uniforms.time.value+=Math.min(dt,.08)})});
+  useFrame((_,dt)=>{
+    if(motion)materials.current.forEach(m=>{if(m)m.uniforms.time.value+=Math.min(dt,.08)});
+    const surface=materials.current[2];
+    if(surface){
+      const visible=eddy?.current;
+      surface.uniforms.eddy.value.set(...(visible?.point??[0,0]),creekEddyRadius,visible?.strength??0);
+    }
+  });
   useEffect(()=>()=>{[...geometries.pools,...geometries.falls].forEach(g=>g.dispose());bubble.dispose()},[geometries,bubble]);
   return <group>
     {[...geometries.pools,...geometries.falls].map((g,i)=><mesh key={i} geometry={g}><shaderMaterial ref={m=>{if(m)materials.current[i]=m}} uniforms={uniforms[i]} vertexShader={vertex} fragmentShader={fragment} transparent side={T.DoubleSide}/></mesh>)}
