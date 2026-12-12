@@ -16,3 +16,5 @@
 .base-study .creek-inspector button.active,.base-study .creek-inspector button:hover{background:#e3ebd9}
 @media(max-width:700px){.base-study .creek-inspector{top:28px;max-width:85%;width:264px}.base-study .creek-inspector summary{padding:10px;font-size:10px}}
 
+
+.study-main:has(.bronze-story-card) .study-help { visibility: hidden; }

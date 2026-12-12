@@ -33,11 +33,11 @@ export default function WorldSheepExplorer({scene,children}:{scene:string;childr
     <div className="world-explorer" data-world={scene} data-roster-open={open}>
       <div className="world-explorer-scene">{children}</div>
       <button type="button" className="world-sheep-toggle" aria-controls="world-sheep-roster"
-        aria-expanded={open} aria-label={open?'收起场景羊羊':'展开场景羊羊'}
+        aria-expanded={open} aria-label={open?'收起羊羊世界':'展开羊羊世界'}
         onClick={()=>setOpen(value=>!value)}><span aria-hidden="true"/></button>
       <aside id="world-sheep-roster" className="world-sheep-roster" aria-labelledby="world-sheep-title" hidden={!open}>
         <div className="world-sheep-roster-heading">
-          <h2 id="world-sheep-title">场景羊羊</h2>
+          <h2 id="world-sheep-title">羊羊世界</h2>
           <span aria-live="polite">{count} / {sheep.length}</span>
         </div>
         <p>点头像聚焦，再点恢复视角。与羊羊互动或在「{sheepGuideTitle}」翻卡可解锁档案。</p>

@@ -10,6 +10,7 @@ import * as T from 'three';
 import FixedBackdrop from '../FixedBackdrop';
 import SeasonBackdrop from './SeasonBackdrop';
 import MeadowSunset from '../stone/MeadowSunset';
+import {sceneOverviewRise} from './sceneOverview';
 import '../ceramic/ceramic.css';
 import './scene-study.css';
 
@@ -19,7 +20,7 @@ function Camera({reset,view}:{reset:number;view:SceneCloseup|null}){
     const c=camera as T.OrthographicCamera;
     const target=new T.Vector3(...(view?.target??[0,.65,0]));
     const [width,height]=view?.fit??[14.7*11/9,13*11/9];
-    c.position.copy(target).add(new T.Vector3(17*Math.SQRT1_2,10,17*Math.SQRT1_2));
+    c.position.copy(target).add(new T.Vector3(17*Math.SQRT1_2,view?10:sceneOverviewRise,17*Math.SQRT1_2));
     c.lookAt(target);
     c.zoom=Math.min(size.width/width,size.height/height);
     c.updateProjectionMatrix();
@@ -39,7 +40,7 @@ export default function SceneStudy({season,title,eyebrow,description,details,clo
   return <div className={`ceramic-study seasonal-study season-${season}`}>
     <SceneHeader current={season}/>
     <main className="creek-main">
-      <Canvas orthographic shadows dpr={[1,1.5]} camera={{position:[17*Math.SQRT1_2,10.65,17*Math.SQRT1_2],zoom:40,near:.1,far:150}} gl={{antialias:true,stencil:true,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.03}}>
+      <Canvas orthographic shadows dpr={[1,1.5]} camera={{position:[17*Math.SQRT1_2,sceneOverviewRise+.65,17*Math.SQRT1_2],zoom:40,near:.1,far:150}} gl={{antialias:true,stencil:true,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.03}}>
         <color attach="background" args={[season==='stone'?'#fae4d4':'#edf2f2']}/>
         <ambientLight intensity={.85}/><hemisphereLight args={[season==='stone'?'#fff3d4':'#edf7ff',season==='stone'?'#a39a65':'#788c86',1.1]}/>
         <directionalLight position={season==='stone'?[-9,6,-3]:[-5,12,7]} intensity={season==='stone'?2:1.65} color={season==='stone'?'#ffdfad':'#f8fbff'} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-10} shadow-camera-right={10} shadow-camera-top={11} shadow-camera-bottom={-10} shadow-normalBias={.025}/>

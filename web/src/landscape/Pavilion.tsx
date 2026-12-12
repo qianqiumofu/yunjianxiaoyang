@@ -3,7 +3,8 @@ import {carvedBracket} from './carvedBracket';
 import {useEffect,useMemo} from 'react';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import type {PavilionConfig} from './config';
+import type {PavilionConfig,Point2} from './config';
+import PavilionWindChime from './PavilionWindChime';
 import {architectureMaps as maps,combined,GOLD_TRIM_RADIUS,GOLD_TRIM_WIDTH,GOLD_TILE_COLORS,GOLD_TILE_ROUGHNESS,type Piece} from './architecture';
 import {pavilionRailings} from './corridorLayout';
 import {pavilionRoof,roofFascia,roofPoint} from './pavilionGeometry';
@@ -68,12 +69,14 @@ function roofTrim(config:PavilionConfig){
   const g=mergeGeometries(parts,false)!;parts.forEach(p=>p.dispose());return g;
 }
 function RoofTiles({config}:{config:PavilionConfig}){const geo=useMemo(()=>{const pieces:Piece[]=[];for(let side=0;side<8;side++)for(let i=0;i<13;i++){const u=-.95+i*1.9/12;const pos:number[]=[],ix:number[]=[];for(let j=0;j<=28;j++){const v=.025+j/28*.975;for(let k=0;k<=8;k++){const t=k/8,uu=u+(t-.5)*.15,point=roofPoint(config,side,uu,v,.015+Math.sin(t*Math.PI)*.025*v);pos.push(point.x,point.y,point.z);if(j<28&&k<8){const a=j*9+k;ix.push(a,a+9,a+1,a+1,a+9,a+10);}}}const n=pos.length/3,original=ix.slice();for(let q=0;q<n;q++)pos.push(pos[q*3],pos[q*3+1]-.065,pos[q*3+2]);for(let q=0;q<original.length;q+=3)ix.push(original[q]+n,original[q+2]+n,original[q+1]+n);const edge=(a:number,b:number)=>ix.push(a,b,a+n,b,b+n,a+n);for(let j=0;j<28;j++){edge(j*9,(j+1)*9);edge(j*9+8,(j+1)*9+8);}for(let k=0;k<8;k++){edge(k,k+1);edge(28*9+k,28*9+k+1);}const tile=new T.BufferGeometry();tile.setAttribute('position',new T.Float32BufferAttribute(pos,3));tile.setIndex(ix);tile.computeVertexNormals();pieces.push({geometry:tile,color:GOLD_TILE_COLORS[i%GOLD_TILE_COLORS.length]});}return combined(pieces)},[config]);useEffect(()=>()=>geo.dispose(),[geo]);return <mesh geometry={geo} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={GOLD_TILE_ROUGHNESS} side={T.DoubleSide}/></mesh>}
-export default function Pavilion({config,groundY}:{config:PavilionConfig;groundY:number}){
+export default function Pavilion({config,groundY,onWindChime}:{config:PavilionConfig;groundY:number;onWindChime?:(target:Point2)=>void}){
   const roof=useMemo(()=>pavilionRoof(config),[config]),fascia=useMemo(()=>roofFascia(config),[config]),trim=useMemo(()=>roofTrim(config),[config]),frame=useMemo(()=>woodwork(config),[config]),textures=useMemo(maps,[]);
   useEffect(()=>()=>{roof.dispose();fascia.dispose();trim.dispose();Object.values(frame).forEach(g=>g.dispose());},[roof,fascia,trim,frame]);
   useEffect(()=>()=>Object.values(textures).forEach(t=>t.dispose()),[textures]);
   const [w,d]=config.platform,top=.23+config.columnHeight;
   const baseLift=.15, floorY=.15, floorThickness=.09;
+  const roofLift=.16;
+  const chimeAnchor=roofPoint(config,0,.24,.96,roofLift-.078);
   const stoneMaps=useMemo(surfaceMaps,[]);
   useEffect(()=>()=>{stoneMaps.map.dispose();stoneMaps.bump.dispose()},[stoneMaps]);
   const foundationColor='#d5cdbb';
@@ -96,7 +99,8 @@ export default function Pavilion({config,groundY}:{config:PavilionConfig;groundY
     <mesh geometry={frame.gold}><meshStandardMaterial vertexColors metalness={.30} roughness={.32}/></mesh>
     <mesh geometry={frame.painted} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={.7}/></mesh>
     <OctagonalSlab width={w*.86} depth={d*.86} height={.06} y={top+.025} color={config.colors.woodDark} stoneMaps={stoneMaps}/>
-    <group position={[0,.16,0]}>
+    {onWindChime&&<PavilionWindChime position={[chimeAnchor.x,chimeAnchor.y,chimeAnchor.z]} onRing={onWindChime}/>}
+    <group position={[0,roofLift,0]}>
     <mesh geometry={fascia}><meshStandardMaterial color={config.colors.woodDark} roughness={.7} side={T.DoubleSide}/></mesh>
     <mesh geometry={roof} castShadow receiveShadow><meshPhysicalMaterial color={config.colors.roof} roughness={.52} clearcoat={.12} side={T.DoubleSide}/></mesh><RoofTiles config={config}/>
     <mesh geometry={trim}><meshStandardMaterial color={config.colors.gold} metalness={.32} roughness={.30}/></mesh>
