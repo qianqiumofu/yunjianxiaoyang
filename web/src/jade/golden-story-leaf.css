@@ -1,0 +1,21 @@
+.golden-story-leaf {
+  display: block;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.golden-story-leaf:is(:hover, :active, :focus) {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.golden-story-leaf:focus-visible { outline: 2px solid #9a6826; }
+.golden-story-leaf:disabled { visibility: hidden; }

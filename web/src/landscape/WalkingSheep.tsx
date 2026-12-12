@@ -17,16 +17,19 @@ type Navigation=ReturnType<typeof sheepNavigation>;
 type NavigationProps={landscape:LandscapeConfig;navigationOverride?:Navigation}|{landscape?:never;navigationOverride:Navigation};
 const lastHoverRefresh=new WeakMap<HTMLCanvasElement,number>();
 
+export type SheepStoryCue={id:RelicSheepId;name:string;open:()=>void};
+export type SheepStop={current:RelicSheepId|null};
+
 export type SheepReaction={
   target:Point2;
   until:number;
-  story?:{id:RelicSheepId;name:string;open:()=>void};
+  story?:SheepStoryCue;
 };
 
 export default function WalkingSheep(props:NavigationProps&{
-  config:SheepConfig;motion?:boolean;driveFrames?:boolean;actors:Map<string,Point2>;reaction?:SheepReaction;
+  config:SheepConfig;motion?:boolean;driveFrames?:boolean;actors:Map<string,Point2>;reaction?:SheepReaction;storyCue?:SheepStoryCue;stop?:SheepStop;
 }){
-  const {config,motion=true,driveFrames=true,actors,reaction}=props;
+  const {config,motion=true,driveFrames=true,actors,reaction,storyCue,stop}=props;
   const explorer=useContext(WorldSheepContext);
   const sheepObjects=explorer?.sheepObjects;
   const highlighted=Boolean(config.relicId&&explorer?.highlighted===config.relicId);
@@ -37,7 +40,9 @@ export default function WalkingSheep(props:NavigationProps&{
     ?navigationOverride??sheepNavigation(landscape,.72*config.scale)
     :navigationOverride,[landscape,config.scale,navigationOverride]),shadow=useMemo(plantShadow,[]),{invalidate}=useThree();
   const profile=config.relicId?catalogSheepProfiles[config.relicId]:null;
-  const story=reaction?.story?.id===config.relicId?reaction?.story:undefined;
+  const cue=storyCue??reaction?.story;
+  const story=cue?.id===config.relicId?cue:undefined;
+  const isStopped=()=>stop?.current!=null&&stop.current===config.relicId;
   const storyButton=useRef<HTMLButtonElement>(null);
   const moves=motion&&!(profile&&('resting' in profile||'stationary' in profile));
   const state=useRef({x:config.position[0],z:config.position[1],target:null as Point2|null,wait:.5+random(config.seed)*1.8,phase:0,sequence:config.seed,yaw:config.relicId?random(config.seed+11)*Math.PI*2:0});
@@ -82,6 +87,10 @@ export default function WalkingSheep(props:NavigationProps&{
     const parent=root.current?.parent;
     if(!parent||event.button!==0||!event.isPrimary||drag.current)return;
     event.stopPropagation();
+    if(isStopped()){
+      press.current={x:event.clientX,y:event.clientY,moved:false};
+      return;
+    }
     press.current={x:event.clientX,y:event.clientY,moved:false};
     dragged.current=false;
     const pointer=event.pointerId;
@@ -117,7 +126,7 @@ export default function WalkingSheep(props:NavigationProps&{
 
   function moveDrag(event:ThreeEvent<PointerEvent>){
     const active=drag.current,parent=root.current?.parent;
-    if(!active||active.pointer!==event.pointerId||!parent)return;
+    if(!active||active.pointer!==event.pointerId||!parent||isStopped())return;
     event.stopPropagation();
     const start=press.current;
     if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>5)start.moved=true;
@@ -149,7 +158,12 @@ export default function WalkingSheep(props:NavigationProps&{
     }
     const r=root.current,b=body.current;if(!r||!b)return;const s=state.current,dt=Math.min(delta,.05);
     let distanceWalked=0;
-    if(reaction&&performance.now()<reaction.until){
+    const stopped=isStopped();
+    if(stopped){
+      drag.current?.finish();
+      s.target=null;
+      s.wait=.45;
+    }else if(reaction&&performance.now()<reaction.until){
       const [x,z]=reaction.target;
       const heading=Math.atan2(x-s.x,z-s.z);
       const difference=heading-s.yaw;

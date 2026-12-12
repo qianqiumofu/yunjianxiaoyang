@@ -13,7 +13,9 @@ export default function WorldSheepExplorer({scene,children}:{scene:string;childr
   const category=worlds.find(([id])=>id===scene)?.[2];
   const sheep=catalog.filter(relic=>relic.group===category);
   const [open,setOpen]=useState(true);
-  const [focused,setFocused]=useState<RelicSheepId|null>(null);
+  const [selected,setSelected]=useState<RelicSheepId|null>(null);
+  const [storyFocus,setStoryFocus]=useState<RelicSheepId|null>(null);
+  const focused=storyFocus??selected;
   const [recent,setRecent]=useState<RelicSheepId|null>(null);
   const [sheepObjects]=useState(()=>new Map<RelicSheepId,SceneSheep>());
   const highlighted=focused??recent;
@@ -24,7 +26,7 @@ export default function WorldSheepExplorer({scene,children}:{scene:string;childr
     setRecent(id);
     recordDiscovery(id);
   },[recordDiscovery]);
-  const context=useMemo(()=>({highlighted,focused,meet,sheepObjects}),[highlighted,focused,meet,sheepObjects]);
+  const context=useMemo(()=>({highlighted,focused,setStoryFocus,meet,sheepObjects}),[highlighted,focused,meet,sheepObjects]);
   const count=sheep.filter(relic=>found.includes(relic.id)).length;
 
   return <WorldSheepContext.Provider value={context}>
@@ -50,7 +52,11 @@ export default function WorldSheepExplorer({scene,children}:{scene:string;childr
             return <li key={id} data-highlighted={highlighted===id}>
               <button type="button" className="world-sheep-locate" aria-pressed={focused===id}
                 aria-label={avatarLabel}
-                onClick={()=>{setRecent(null);setFocused(current=>current===id?null:id)}}>
+                onClick={()=>{
+                  setRecent(null);
+                  setStoryFocus(null);
+                  setSelected(focused===id?null:id);
+                }}>
                 <span className="world-sheep-avatar magnifier-progress-image">
                   <img src={sheepArt(id)} alt="" decoding="async"/>
                   {answered&&<span className="world-sheep-answer-badge" title="羊羊问答已完成" aria-hidden="true"
